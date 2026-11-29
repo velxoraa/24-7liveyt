@@ -106,7 +106,7 @@ function sendReply(message) {
 
 function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text: message }) {
   if (!authorId || !message) return;
-  const gameMatch = message.trim().match(/^!game\\s+(off|anagram|emoji)$/i);
+  const gameMatch = message.trim().match(/^!game\s+(off|anagram|emoji)$/i);
   if (gameMatch) queueStreamCommand(GAME_COMMAND_FILE, gameMatch[1].toLowerCase(), "Game mode !game " + gameMatch[1].toLowerCase(), authorName || authorId);
   if (/^!next$/i.test(message.trim())) queueStreamCommand(SONG_COMMAND_FILE, "next", "!next song skip", authorName || authorId);
   const songMatch = message.trim().match(/^!song\s+(\d+)$/i);
