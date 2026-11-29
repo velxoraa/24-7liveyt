@@ -106,16 +106,16 @@ function sendReply(message) {
 
 function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text: message }) {
   if (!authorId || !message) return;
-  const gameMatch = message.trim().match(/^!game\s+(off|anagram)$/i);
+  const gameMatch = message.trim().match(/^!game\\s+(off|anagram|emoji)$/i);
   if (gameMatch) queueStreamCommand(GAME_COMMAND_FILE, gameMatch[1].toLowerCase(), "Game mode !game " + gameMatch[1].toLowerCase(), authorName || authorId);
   if (/^!next$/i.test(message.trim())) queueStreamCommand(SONG_COMMAND_FILE, "next", "!next song skip", authorName || authorId);
   const songMatch = message.trim().match(/^!song\s+(\d+)$/i);
   if (songMatch) queueStreamCommand(SONG_COMMAND_FILE, songMatch[1], "!song " + songMatch[1], authorName || authorId);
   const bgMatch = message.trim().match(/^!bg\s+(\d+)$/i);
   if (bgMatch) queueBackgroundChange(bgMatch[1], authorName || authorId);
-  const directWord = message.trim().match(/^([A-Za-z]{3,8})$/);
-  if (directWord) {
-    const vote = { id: authorId, name: authorName || authorId, word: directWord[1].toUpperCase(), at: Date.now() };
+  const gameAnswer = message.trim().match(/^([A-Za-z0-9][A-Za-z0-9 -]{0,59})$/);
+  if (gameAnswer) {
+    const vote = { id: authorId, name: authorName || authorId, word: gameAnswer[1].trim(), at: Date.now() };
     wordVoteQueue = wordVoteQueue.then(() => appendFile("word_messages.jsonl", JSON.stringify(vote) + "\n", "utf8"))
       .catch(error => console.error("Could not record direct word answer:", error.message));
   }
