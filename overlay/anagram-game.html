@@ -648,6 +648,16 @@
       color: var(--gold-light);
       font-weight: 800;
     }
+
+    #emojiGame{display:none;position:absolute;inset:0;z-index:10;align-items:center;justify-content:center;padding:34px;background:radial-gradient(ellipse at center,rgba(25,15,55,.96),rgba(8,4,20,.98));}
+    .emoji-card{width:850px;max-width:100%;text-align:center;padding:38px 44px;border:2px solid rgba(24,247,232,.55);border-radius:28px;background:linear-gradient(145deg,rgba(35,18,72,.98),rgba(12,6,30,.98));box-shadow:0 0 40px rgba(24,247,232,.14),inset 0 1px 0 rgba(255,255,255,.14);}
+    .emoji-title{font:900 34px 'Outfit',sans-serif;letter-spacing:3px;color:#ffe78a;text-shadow:0 3px 12px #000;margin-bottom:12px;}
+    #emojiPrompt{font-size:112px;line-height:1.35;letter-spacing:12px;margin:20px 0;text-shadow:0 8px 22px rgba(0,0,0,.55);}
+    #emojiClue{font:800 22px 'JetBrains Mono',monospace;color:#d8b4fe;letter-spacing:1px;margin:8px 0 22px;}
+    #emojiTimer{font:900 30px 'JetBrains Mono',monospace;color:#18f7e8;margin:12px 0;}
+    #emojiStatus{min-height:44px;font:800 22px 'Outfit',sans-serif;color:#fff;margin:16px 0;}
+    #emojiHelp{font:700 15px 'JetBrains Mono',monospace;color:rgba(244,228,255,.8);letter-spacing:1px;}
+    #emojiScore{font:800 16px 'JetBrains Mono',monospace;color:#ffe78a;margin-top:18px;}
   </style>
 </head>
 <body>
@@ -692,6 +702,7 @@
 
     <div id="notice"><span class="notice-badge">MATCH</span><span id="notice-text"></span></div>
     <div id="help"><span>CHAT COMMAND:</span> TYPE YOUR WORD DIRECTLY IN CHAT · NO PREFIX NEEDED</div>
+    <div id="emojiGame"><div class="emoji-card"><div class="emoji-title">KAXMOK EMOJI RIDDLE</div><div id="emojiPrompt">🌙 🚶 🏠</div><div id="emojiClue">Guess the phrase</div><div id="emojiTimer">45s</div><div id="emojiStatus">Type your answer in chat!</div><div id="emojiHelp">FIRST CORRECT ANSWER WINS · CHAT YOUR GUESS</div><div id="emojiScore">RIDDLE #1</div></div></div>
   </div>
 
   <script>
@@ -941,6 +952,72 @@
         : `<div class="empty-leader">BE THE FIRST WORD HUNTER!</div>`;
     }
 
+    const EMOJI_RIDDLES=[
+      {emojis:"🐝 🍯",clue:"Something sweet made by bees",answers:["honey"]},
+      {emojis:"🌧️ 🐱 🐶",clue:"An expression for very heavy rain",answers:["raining cats and dogs"]},
+      {emojis:"🧊 ☕",clue:"A cold coffee drink",answers:["iced coffee","ice coffee"]},
+      {emojis:"⭐ 🐟",clue:"A sea creature shaped like a star",answers:["starfish","sea star"]},
+      {emojis:"🦁 👑",clue:"A famous king of the jungle",answers:["lion king","the lion king"]},
+      {emojis:"📚 🪱",clue:"A person who loves reading",answers:["bookworm","book worm"]},
+      {emojis:"🔥 🐉",clue:"A mythical fire-breathing creature",answers:["dragon"]},
+      {emojis:"🕷️ 👨",clue:"A superhero with spider powers",answers:["spiderman","spider man"]},
+      {emojis:"🎂 🎉",clue:"Celebration of the day you were born",answers:["birthday","birthday party"]},
+      {emojis:"☀️ 🌻",clue:"A flower that follows the sun",answers:["sunflower"]},
+      {emojis:"🚗 🏁",clue:"A competition involving cars",answers:["car race","racing"]},
+      {emojis:"🌍 🌊",clue:"A huge body of salt water",answers:["ocean","sea"]},
+      {emojis:"🍎 📱",clue:"A famous technology brand",answers:["apple"]},
+      {emojis:"🌙 🚶 🏠",clue:"A phrase about walking home at night",answers:["night walk home","walking home at night","night walk"]},
+      {emojis:"🧠 💪",clue:"Using your mind's strength",answers:["brain power","brainpower"]}
+    ];
+    let emojiMode=false,emojiIndex=0,emojiRound=1,emojiSeconds=45,emojiEndsAt=performance.now()+45000,emojiScores={},emojiSolved=false,emojiAdvanceTimer=null;
+    const normalizeAnswer=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    function renderEmoji(){
+      const puzzle=EMOJI_RIDDLES[emojiIndex%EMOJI_RIDDLES.length];
+      $("emojiPrompt").textContent=puzzle.emojis;
+      $("emojiClue").textContent=puzzle.clue;
+      $("emojiTimer").textContent=emojiSeconds+"s";
+      $("emojiScore").textContent="RIDDLE #"+emojiRound+" · "+Object.keys(emojiScores).length+" PLAYERS";
+      if(!emojiSolved)$("emojiStatus").textContent="Type your answer in chat!";
+    }
+    function setGameMode(mode){
+      emojiMode=mode==="emoji";
+      const visible=mode!=="off";
+      $("cabinet").style.display=visible?"block":"none";
+      for(const id of ["header","rack","timer-section","columns","leader","notice","help"])$(id).style.display=mode==="anagram"?"":"none";
+      $("emojiGame").style.display=emojiMode?"flex":"none";
+      if(mode==="anagram")render();
+      if(emojiMode)renderEmoji();
+      return {ok:true,mode};
+    }
+    window.setGameMode=setGameMode;
+    window.submitEmojiGuess=(id,name,raw)=>{
+      if(!emojiMode||emojiSolved)return {ok:false,reason:"inactive"};
+      const guess=normalizeAnswer(raw),puzzle=EMOJI_RIDDLES[emojiIndex%EMOJI_RIDDLES.length];
+      if(!puzzle.answers.some(answer=>normalizeAnswer(answer)===guess))return {ok:false,reason:"wrong"};
+      emojiSolved=true;
+      const points=100;
+      if(!emojiScores[id])emojiScores[id]={name:String(name).slice(0,18),points:0};
+      emojiScores[id].points+=points;
+      const total_points=emojiScores[id].points;
+      const ms=Math.max(0,45000-Math.max(0,emojiEndsAt-performance.now()));
+      $("emojiStatus").textContent=String(name).toUpperCase()+" GOT IT! +"+points+" PTS";
+      $("emojiScore").textContent="ANSWER: "+puzzle.answers[0].toUpperCase()+" · RIDDLE #"+emojiRound;
+      clearTimeout(emojiAdvanceTimer);
+      emojiAdvanceTimer=setTimeout(()=>{emojiIndex++;emojiRound++;emojiSolved=false;emojiSeconds=45;emojiEndsAt=performance.now()+45000;renderEmoji();},3500);
+      return {ok:true,points,total_points,word:puzzle.answers[0],round:emojiRound,ms:Math.round(ms)};
+    };
+    setInterval(()=>{
+      if(!emojiMode||emojiSolved)return;
+      emojiSeconds=Math.max(0,Math.ceil((emojiEndsAt-performance.now())/1000));
+      $("emojiTimer").textContent=emojiSeconds+"s";
+      if(emojiSeconds===0){
+        emojiSolved=true;
+        const puzzle=EMOJI_RIDDLES[emojiIndex%EMOJI_RIDDLES.length];
+        $("emojiStatus").textContent="TIME UP! ANSWER: "+puzzle.answers[0].toUpperCase();
+        clearTimeout(emojiAdvanceTimer);
+        emojiAdvanceTimer=setTimeout(()=>{emojiIndex++;emojiRound++;emojiSolved=false;emojiSeconds=45;emojiEndsAt=performance.now()+45000;renderEmoji();},3500);
+      }
+    },250);
     window.submitChatWord = (id, name, raw) => {
       const word = clean(raw);
       if (!/^[A-Z]{3,8}$/.test(word)) return { ok: false, reason: "invalid" };
@@ -969,12 +1046,7 @@
       return { ok: true, points: pts, total_points: scores[id].points, word, round, ms: Math.round(elapsedMs) };
     };
 
-    window.setGameVisible = enabled => {
-      const cabinet = $("cabinet");
-      cabinet.style.display = enabled ? "block" : "none";
-      if (enabled) render();
-      return { ok: true, enabled };
-    };
+    window.setGameVisible = enabled => setGameMode(enabled ? "anagram" : "off");
 
     function nextRound() {
       if (roundTransitioning) return;
