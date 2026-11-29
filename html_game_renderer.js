@@ -7,7 +7,7 @@ const STREAM_WIDTH=854,STREAM_HEIGHT=480;
 const OUTPUT_FPS=20, OVERLAY_FPS=5, DUPLICATE_FRAMES=OUTPUT_FPS/OVERLAY_FPS;
 const QUEUE="word_messages.jsonl";
 const GAME_COMMAND="game_command.txt";
-let browser,page,queueBusy=false,scoreSyncQueue=Promise.resolve();
+let browser,page,queueBusy=false,scoreSyncQueue=Promise.resolve(),currentGameMode="anagram";
 const ANAGRAM_API_URL=process.env.ANAGRAM_API_URL||"";
 const INGEST_TOKEN=process.env.INGEST_TOKEN||"";
 let scoreApiWarningShown=false;
@@ -28,7 +28,7 @@ async function consume(){
  try{
   const tmp=QUEUE+".processing";await rename(QUEUE,tmp).catch(()=>{});
   let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\r?\n/).filter(Boolean)}catch{}
-  for(const line of lines){try{const e=JSON.parse(line);const r=await page.evaluate(({id,name,word})=>window.submitChatWord(id,name,word),e);if(r?.ok){console.error("WORD_ACCEPTED "+e.name+" "+r.word+" +"+r.points);scoreSyncQueue=scoreSyncQueue.then(()=>postAnagramScore(e,r)).catch(err=>console.error("Score sync queue error",err.message));}else if(r?.reason==="duplicate")console.error("WORD_DUPLICATE "+e.word)}catch(err){console.error("Word event error",err.message)}}
+  for(const line of lines){try{const e=JSON.parse(line);const r=await page.evaluate(({id,name,word},mode)=>mode==="emoji"?window.submitEmojiGuess(id,name,word):mode==="anagram"?window.submitChatWord(id,name,word):({ok:false,reason:"inactive"}),e,currentGameMode);if(r?.ok){console.error("WORD_ACCEPTED "+e.name+" "+r.word+" +"+r.points);scoreSyncQueue=scoreSyncQueue.then(()=>postAnagramScore(e,r)).catch(err=>console.error("Score sync queue error",err.message));}else if(r?.reason==="duplicate")console.error("WORD_DUPLICATE "+e.word)}catch(err){console.error("Word event error",err.message)}}
   await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
  }finally{queueBusy=false}
 }
@@ -39,10 +39,10 @@ async function consumeGameCommand(){
  let command="";
  try{command=(await readFile(tmp,"utf8")).trim().toLowerCase()}catch{}
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
- if(command==="off"||command==="anagram"){
-  const enabled=command==="anagram";
-  const result=await page.evaluate(value=>window.setGameVisible(value),enabled);
-  console.error("GAME_VISIBILITY "+(enabled?"ON":"OFF")+" "+JSON.stringify(result));
+ if(["off","anagram","emoji"].includes(command)){
+  currentGameMode=command;
+  const result=await page.evaluate(mode=>window.setGameMode(mode),command);
+  console.error("GAME_MODE "+command.toUpperCase()+" "+JSON.stringify(result));
  }
 }
 async function main(){
