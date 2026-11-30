@@ -32,11 +32,11 @@ async function consume(){
   await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
  }finally{queueBusy=false}
 }
-async function consumeClanActions(){
- const file="clan_actions.jsonl";if(!existsSync(file))return;
+async function consumeLudoActions(){
+ const file="ludo_actions.jsonl";if(!existsSync(file))return;
  const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
  let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\r?\n/).filter(Boolean)}catch{}
- for(const line of lines){try{const action=JSON.parse(line);const result=await page.evaluate(a=>window.applyClanAction(a),action);if(result?.ok)console.error("CLAN_ACTION "+action.name+" "+action.command);else if(result?.reason!=="inactive")console.error("CLAN_ACTION_REJECTED "+action.name+" "+result?.reason);}catch(err){console.error("Clan action error",err.message)}}
+ for(const line of lines){try{const action=JSON.parse(line);const result=await page.evaluate(a=>window.applyLudoAction(a),action);if(result?.ok)console.error("LUDO_ACTION "+action.name+" "+action.command);else if(result?.reason!=="inactive")console.error("LUDO_ACTION_REJECTED "+action.name+" "+result?.reason);}catch(err){console.error("Ludo action error",err.message)}}
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
 }
 async function consumeGameCommand(){
@@ -46,7 +46,7 @@ async function consumeGameCommand(){
  let command="";
  try{command=(await readFile(tmp,"utf8")).trim().toLowerCase()}catch{}
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
- if(["off","anagram","clanwars"].includes(command)){
+ if(["off","anagram","ludo"].includes(command)){
   currentGameMode=command;
   const result=await page.evaluate(mode=>window.setGameMode(mode),command);
   console.error("GAME_MODE "+command.toUpperCase()+" "+JSON.stringify(result));
@@ -60,7 +60,7 @@ async function main(){
  let nextCapture=Date.now();
  while(true){
   await consumeGameCommand();
-  await consumeClanActions();
+  await consumeLudoActions();
   await consume();
   // Capture on a fixed 200ms cadence (5 overlay FPS). Repeat each image
   // six times to feed the 30 FPS compositor without bursty frame batches.
