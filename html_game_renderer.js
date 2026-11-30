@@ -28,7 +28,7 @@ async function consume(){
  try{
   const tmp=QUEUE+".processing";await rename(QUEUE,tmp).catch(()=>{});
   let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\r?\n/).filter(Boolean)}catch{}
-  for(const line of lines){try{const e=JSON.parse(line);const r=await page.evaluate(({id,name,word},mode)=>mode==="emoji"?window.submitEmojiGuess(id,name,word):mode==="anagram"?window.submitChatWord(id,name,word):({ok:false,reason:"inactive"}),e,currentGameMode);if(r?.ok){console.error("WORD_ACCEPTED "+e.name+" "+r.word+" +"+r.points);scoreSyncQueue=scoreSyncQueue.then(()=>postAnagramScore(e,r)).catch(err=>console.error("Score sync queue error",err.message));}else if(r?.reason==="duplicate")console.error("WORD_DUPLICATE "+e.word)}catch(err){console.error("Word event error",err.message)}}
+  for(const line of lines){try{const e=JSON.parse(line);const r=await page.evaluate(({event,mode})=>mode==="emoji"?window.submitEmojiGuess(event.id,event.name,event.word):mode==="anagram"?window.submitChatWord(event.id,event.name,event.word):({ok:false,reason:"inactive"}),{event:e,mode:currentGameMode});if(r?.ok){console.error("WORD_ACCEPTED "+e.name+" "+r.word+" +"+r.points);scoreSyncQueue=scoreSyncQueue.then(()=>postAnagramScore(e,r)).catch(err=>console.error("Score sync queue error",err.message));}else if(r?.reason==="duplicate")console.error("WORD_DUPLICATE "+e.word)}catch(err){console.error("Word event error",err.message)}}
   await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
  }finally{queueBusy=false}
 }
