@@ -702,7 +702,33 @@
 
     <div id="notice"><span class="notice-badge">MATCH</span><span id="notice-text"></span></div>
     <div id="help"><span>CHAT COMMAND:</span> TYPE YOUR WORD DIRECTLY IN CHAT · NO PREFIX NEEDED</div>
-    <div id="emojiGame"><div class="emoji-card"><div class="emoji-title">KAXMOK EMOJI RIDDLE</div><div id="emojiPrompt">🌙 🚶 🏠</div><div id="emojiClue">Guess the phrase</div><div id="emojiTimer">45s</div><div id="emojiStatus">Type your answer in chat!</div><div id="emojiHelp">FIRST CORRECT ANSWER WINS · CHAT YOUR GUESS</div><div id="emojiScore">RIDDLE #1</div></div></div>
+    <div id="clanWars" style="display:none;position:absolute;inset:0;z-index:10;padding:22px 30px;background:radial-gradient(ellipse at 50% 0%,#25456a 0%,#101a35 55%,#090f20 100%);color:#fff;font-family:'Outfit',sans-serif;overflow:hidden">
+<style>
+#clanWars .cw-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#clanWars .cw-title{font:900 34px 'Outfit',sans-serif;letter-spacing:2px;color:#ffe18a;text-shadow:0 3px 12px #000}
+#clanWars .cw-sub{font:800 12px 'JetBrains Mono',monospace;letter-spacing:2px;color:#9ee8ff}
+#clanWars .cw-hud{display:flex;gap:12px}
+#clanWars .cw-pill{padding:9px 15px;border-radius:12px;background:#101d36;border:1px solid #47658b;font:800 14px 'JetBrains Mono',monospace}
+#clanWars .cw-map{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:490px}
+#clanWars .cw-clan{border-radius:20px;padding:15px;background:linear-gradient(160deg,rgba(24,43,70,.96),rgba(10,20,38,.98));border:2px solid var(--team);box-shadow:0 10px 25px #0008;overflow:hidden}
+#clanWars .cw-clanhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font:900 20px 'Outfit',sans-serif;color:var(--team)}
+#clanWars .cw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start}
+#clanWars .cw-base{min-height:124px;padding:10px 6px;text-align:center;border-radius:13px;background:linear-gradient(160deg,#263d5d,#14243c);border:1px solid #58708e;position:relative;overflow:hidden}
+#clanWars .cw-avatar{font-size:36px;line-height:1.2;filter:drop-shadow(0 4px 3px #0008)}
+#clanWars .cw-name{font:800 13px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px auto 6px;max-width:100%}
+#clanWars .cw-level{font:800 10px 'JetBrains Mono',monospace;color:#f9d77b}
+#clanWars .cw-hp{height:7px;background:#080f1d;border-radius:8px;margin:7px 5px 3px;overflow:hidden}
+#clanWars .cw-hp>i{display:block;height:100%;background:linear-gradient(90deg,#49df91,#b5f47a);border-radius:8px;transition:width .35s}
+#clanWars .cw-empty{grid-column:1/-1;padding:55px 8px;text-align:center;color:#9fb2cc;font:700 14px 'JetBrains Mono',monospace}
+#clanWars .cw-bottom{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:13px}
+#clanWars .cw-feed{flex:1;min-width:0;padding:11px 14px;border-radius:12px;background:#0b1427;border:1px solid #344968;font:700 13px 'JetBrains Mono',monospace;color:#d6e7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clanWars .cw-help{font:800 11px 'JetBrains Mono',monospace;color:#c7d8ef;line-height:1.7;text-align:right}
+#clanWars .cw-red{color:#ff8585} #clanWars .cw-blue{color:#79c7ff}
+</style>
+<div class="cw-top"><div><div class="cw-title">⚔ KAXMOK CLAN WARS</div><div class="cw-sub">BUILD YOUR BASE · DEFEND YOUR CLAN · WIN THE WAR</div></div><div class="cw-hud"><div class="cw-pill">⏱ <span id="cw-time">WAITING</span></div><div class="cw-pill">🔴 <span id="cw-redscore">0</span></div><div class="cw-pill">🔵 <span id="cw-bluescore">0</span></div></div></div>
+<div class="cw-map"><section class="cw-clan" style="--team:#ff7777"><div class="cw-clanhead"><span>🔴 RED CLAN</span><span id="cw-redcount">0 PLAYERS</span></div><div class="cw-grid" id="cw-red"></div></section><section class="cw-clan" style="--team:#70c9ff"><div class="cw-clanhead"><span>🔵 BLUE CLAN</span><span id="cw-bluecount">0 PLAYERS</span></div><div class="cw-grid" id="cw-blue"></div></section></div>
+<div class="cw-bottom"><div class="cw-feed" id="cw-feed">Type !join red or !join blue to enter the war!</div><div class="cw-help">!join red / !join blue &nbsp; !upgrade &nbsp; !attack @name<br>WAR STARTS AUTOMATICALLY WHEN BOTH CLANS HAVE PLAYERS</div></div>
+</div>
   </div>
 
   <script>
@@ -952,72 +978,73 @@
         : `<div class="empty-leader">BE THE FIRST WORD HUNTER!</div>`;
     }
 
-    const EMOJI_RIDDLES=[
-      {emojis:"🐝 🍯",clue:"Something sweet made by bees",answers:["honey"]},
-      {emojis:"🌧️ 🐱 🐶",clue:"An expression for very heavy rain",answers:["raining cats and dogs"]},
-      {emojis:"🧊 ☕",clue:"A cold coffee drink",answers:["iced coffee","ice coffee"]},
-      {emojis:"⭐ 🐟",clue:"A sea creature shaped like a star",answers:["starfish","sea star"]},
-      {emojis:"🦁 👑",clue:"A famous king of the jungle",answers:["lion king","the lion king"]},
-      {emojis:"📚 🪱",clue:"A person who loves reading",answers:["bookworm","book worm"]},
-      {emojis:"🔥 🐉",clue:"A mythical fire-breathing creature",answers:["dragon"]},
-      {emojis:"🕷️ 👨",clue:"A superhero with spider powers",answers:["spiderman","spider man"]},
-      {emojis:"🎂 🎉",clue:"Celebration of the day you were born",answers:["birthday","birthday party"]},
-      {emojis:"☀️ 🌻",clue:"A flower that follows the sun",answers:["sunflower"]},
-      {emojis:"🚗 🏁",clue:"A competition involving cars",answers:["car race","racing"]},
-      {emojis:"🌍 🌊",clue:"A huge body of salt water",answers:["ocean","sea"]},
-      {emojis:"🍎 📱",clue:"A famous technology brand",answers:["apple"]},
-      {emojis:"🌙 🚶 🏠",clue:"A phrase about walking home at night",answers:["night walk home","walking home at night","night walk"]},
-      {emojis:"🧠 💪",clue:"Using your mind's strength",answers:["brain power","brainpower"]}
-    ];
-    let emojiMode=false,emojiIndex=0,emojiRound=1,emojiSeconds=45,emojiEndsAt=performance.now()+45000,emojiScores={},emojiSolved=false,emojiAdvanceTimer=null;
-    const normalizeAnswer=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-    function renderEmoji(){
-      const puzzle=EMOJI_RIDDLES[emojiIndex%EMOJI_RIDDLES.length];
-      $("emojiPrompt").textContent=puzzle.emojis;
-      $("emojiClue").textContent=puzzle.clue;
-      $("emojiTimer").textContent=emojiSeconds+"s";
-      $("emojiScore").textContent="RIDDLE #"+emojiRound+" · "+Object.keys(emojiScores).length+" PLAYERS";
-      if(!emojiSolved)$("emojiStatus").textContent="Type your answer in chat!";
+    let clanMode=false,clanPlayers={},clanScores={red:0,blue:0},clanStartedAt=0,clanRoundOver=false,clanRound=1;
+    const clanAvatars=["🛡️","🧙","🧝","🧌","🐲","🦊","🐼","🦁","🧑‍🚀","🥷","🧚","🐸"];
+    const clanEsc=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function clanNotice(message){const el=$("cw-feed");if(el)el.textContent=message;}
+    function clanRender(){
+      const red=Object.values(clanPlayers).filter(p=>p.team==="red"),blue=Object.values(clanPlayers).filter(p=>p.team==="blue");
+      for(const [team,list] of [["red",red],["blue",blue]]){
+        const host=$("cw-"+team);
+        host.innerHTML=list.length?list.map(p=>'<div class="cw-base"><div class="cw-avatar">'+p.avatar+'</div><div class="cw-name" title="'+clanEsc(p.name)+'">'+clanEsc(p.name)+'</div><div class="cw-level">LEVEL '+p.level+' · '+p.gold+' GOLD</div><div class="cw-hp"><i style="width:'+p.hp+'%"></i></div><div class="cw-level">'+p.hp+'% BASE HP</div></div>').join(""):'<div class="cw-empty">🏰<br>Waiting for clan members...<br>Join with !join '+team+'</div>';
+      }
+      $("cw-redcount").textContent=red.length+" PLAYERS";$("cw-bluecount").textContent=blue.length+" PLAYERS";
+      $("cw-redscore").textContent=clanScores.red;$("cw-bluescore").textContent=clanScores.blue;
+      $("cw-time").textContent=clanStartedAt?(clanRoundOver?"ROUND OVER":Math.max(0,Math.ceil(120-(Date.now()-clanStartedAt)/1000))+"s"):"WAITING";
     }
+    function clanStartIfReady(){
+      const red=Object.values(clanPlayers).some(p=>p.team==="red"),blue=Object.values(clanPlayers).some(p=>p.team==="blue");
+      if(red&&blue&&!clanStartedAt&&!clanRoundOver){clanStartedAt=Date.now();clanNotice("⚔ WAR STARTED! Attack an enemy base with !attack @name");}
+    }
+    window.applyClanAction=(action)=>{
+      if(!clanMode||!action||!action.id)return {ok:false,reason:"inactive"};
+      const id=String(action.id),name=String(action.name||"Player").slice(0,22),cmd=String(action.command||"").toLowerCase();
+      if(cmd==="join"){
+        const team=action.team==="blue"?"blue":"red";
+        if(clanPlayers[id])return {ok:false,reason:"already_joined"};
+        const count=Object.keys(clanPlayers).length;
+        clanPlayers[id]={id,name,team,avatar:clanAvatars[count%clanAvatars.length],hp:100,level:1,gold:100};
+        clanNotice(name+" joined "+team.toUpperCase()+" CLAN!");
+        clanStartIfReady();clanRender();return {ok:true};
+      }
+      const player=clanPlayers[id];if(!player)return {ok:false,reason:"join_first"};
+      if(clanRoundOver)return {ok:false,reason:"round_over"};
+      if(cmd==="upgrade"){
+        if(player.gold<50)return {ok:false,reason:"need_gold"};
+        player.gold-=50;player.level=Math.min(5,player.level+1);
+        clanNotice("🏗 "+name+" upgraded to BASE LEVEL "+player.level+"!");
+      }else if(cmd==="attack"){
+        if(!clanStartedAt)return {ok:false,reason:"war_not_started"};
+        let targetName=String(action.target||"").replace(/^@/,"").toLowerCase();
+        let targets=Object.values(clanPlayers).filter(p=>p.team!==player.team&&p.hp>0&&(!targetName||p.name.toLowerCase()===targetName));
+        if(!targets.length)return {ok:false,reason:"no_enemy_target"};
+        const target=targets[Math.floor(Math.random()*targets.length)],damage=Math.max(5,Math.min(35,12+player.level*5-(target.level-1)*2));
+        target.hp=Math.max(0,target.hp-damage);player.gold=Math.min(250,player.gold+10);
+        clanScores[player.team]+=damage;
+        clanNotice("⚔ "+name+" hit "+target.name+"'s base for "+damage+" damage!");
+      }else return {ok:false,reason:"unknown_command"};
+      const remaining=Object.values(clanPlayers).filter(p=>p.team==="red"&&p.hp>0).length+Object.values(clanPlayers).filter(p=>p.team==="blue"&&p.hp>0).length;
+      const aliveRed=Object.values(clanPlayers).some(p=>p.team==="red"&&p.hp>0),aliveBlue=Object.values(clanPlayers).some(p=>p.team==="blue"&&p.hp>0);
+      if(clanStartedAt&&(!aliveRed||!aliveBlue)){clanRoundOver=true;clanNotice(!aliveBlue?"🏆 RED CLAN WINS THE WAR!":"🏆 BLUE CLAN WINS THE WAR!");}
+      clanRender();return {ok:true};
+    };
     function setGameMode(mode){
-      emojiMode=mode==="emoji";
+      clanMode=mode==="clanwars";
       const visible=mode!=="off";
       $("cabinet").style.display=visible?"block":"none";
       for(const id of ["header","rack","timer-section","columns","leader","notice","help"])$(id).style.display=mode==="anagram"?"":"none";
-      $("emojiGame").style.display=emojiMode?"flex":"none";
+      $("emojiGame").style.display="none";
+      $("clanWars").style.display=clanMode?"block":"none";
       if(mode==="anagram")render();
-      if(emojiMode)renderEmoji();
+      if(clanMode)clanRender();
       return {ok:true,mode};
     }
     window.setGameMode=setGameMode;
-    window.submitEmojiGuess=(id,name,raw)=>{
-      if(!emojiMode||emojiSolved)return {ok:false,reason:"inactive"};
-      const guess=normalizeAnswer(raw),puzzle=EMOJI_RIDDLES[emojiIndex%EMOJI_RIDDLES.length];
-      if(!puzzle.answers.some(answer=>normalizeAnswer(answer)===guess))return {ok:false,reason:"wrong"};
-      emojiSolved=true;
-      const points=100;
-      if(!emojiScores[id])emojiScores[id]={name:String(name).slice(0,18),points:0};
-      emojiScores[id].points+=points;
-      const total_points=emojiScores[id].points;
-      const ms=Math.max(0,45000-Math.max(0,emojiEndsAt-performance.now()));
-      $("emojiStatus").textContent=String(name).toUpperCase()+" GOT IT! +"+points+" PTS";
-      $("emojiScore").textContent="ANSWER: "+puzzle.answers[0].toUpperCase()+" · RIDDLE #"+emojiRound;
-      clearTimeout(emojiAdvanceTimer);
-      emojiAdvanceTimer=setTimeout(()=>{emojiIndex++;emojiRound++;emojiSolved=false;emojiSeconds=45;emojiEndsAt=performance.now()+45000;renderEmoji();},3500);
-      return {ok:true,points,total_points,word:puzzle.answers[0],round:emojiRound,ms:Math.round(ms)};
-    };
     setInterval(()=>{
-      if(!emojiMode||emojiSolved)return;
-      emojiSeconds=Math.max(0,Math.ceil((emojiEndsAt-performance.now())/1000));
-      $("emojiTimer").textContent=emojiSeconds+"s";
-      if(emojiSeconds===0){
-        emojiSolved=true;
-        const puzzle=EMOJI_RIDDLES[emojiIndex%EMOJI_RIDDLES.length];
-        $("emojiStatus").textContent="TIME UP! ANSWER: "+puzzle.answers[0].toUpperCase();
-        clearTimeout(emojiAdvanceTimer);
-        emojiAdvanceTimer=setTimeout(()=>{emojiIndex++;emojiRound++;emojiSolved=false;emojiSeconds=45;emojiEndsAt=performance.now()+45000;renderEmoji();},3500);
-      }
-    },250);
+      if(!clanMode||!clanStartedAt||clanRoundOver)return;
+      if(Date.now()-clanStartedAt>=120000){clanRoundOver=true;clanNotice(clanScores.red>=clanScores.blue?"🏆 RED CLAN WINS ON DAMAGE!":"🏆 BLUE CLAN WINS ON DAMAGE!");}
+      clanRender();
+    },1000);
     window.submitChatWord = (id, name, raw) => {
       const word = clean(raw);
       if (!/^[A-Z]{3,8}$/.test(word)) return { ok: false, reason: "invalid" };
