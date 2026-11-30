@@ -114,7 +114,7 @@ function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text
   if (snakeAction) {
     const action = { id: authorId, name: authorName || authorId, avatar: avatar || "", command: snakeAction };
     commandWriteQueue = commandWriteQueue.then(async () => {
-      await appendFile("snake_actions.jsonl", JSON.stringify(action) + "\\n", "utf8");
+      await appendFile("snake_actions.jsonl", JSON.stringify(action) + "\n", "utf8");
     }).catch(error => console.error("Could not queue Snake & Ladder action:", error.message));
   }
   if (/^!next$/i.test(message.trim())) queueStreamCommand(SONG_COMMAND_FILE, "next", "!next song skip", authorName || authorId);
