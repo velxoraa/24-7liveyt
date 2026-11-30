@@ -115,7 +115,7 @@ function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text
     const command = detectiveAnswer ? "answer" : (detectiveCommand[1].toLowerCase() === "detective" ? "status" : detectiveCommand[1].toLowerCase());
     const action = { id: authorId, name: authorName || authorId, avatar: avatar || "", command, answer: detectiveAnswer ? detectiveAnswer[1].trim() : "", isModerator: Boolean(isModerator) };
     commandWriteQueue = commandWriteQueue.then(async () => {
-      await appendFile("detective_actions.jsonl", JSON.stringify(action) + "\\n", "utf8");
+      await appendFile("detective_actions.jsonl", JSON.stringify(action) + "\n", "utf8");
     }).catch(error => console.error("Could not queue Mystery Detective action:", error.message));
   }
   const snakeMatch = trimmed.match(/^!(join|leave|start|roll|players|restart)$/i);
