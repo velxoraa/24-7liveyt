@@ -106,16 +106,15 @@ function sendReply(message) {
 
 function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text: message }) {
   if (!authorId || !message) return;
-  const gameMatch = message.trim().match(/^!game\s+(off|anagram|clanwars)$/i);
+  const gameMatch = message.trim().match(/^!game\s+(off|anagram|ludo)$/i);
   if (gameMatch) queueStreamCommand(GAME_COMMAND_FILE, gameMatch[1].toLowerCase(), "Game mode !game " + gameMatch[1].toLowerCase(), authorName || authorId);
-  const clanJoin = message.trim().match(/^!join\s+(red|blue)$/i);
-  const clanSimple = message.trim().match(/^!(upgrade)$/i);
-  const clanAttack = message.trim().match(/^!attack\s+@?([A-Za-z0-9_.-]{1,25})$/i);
-  const clanAction = clanJoin ? {command:"join",team:clanJoin[1].toLowerCase()} : clanSimple ? {command:"upgrade"} : clanAttack ? {command:"attack",target:clanAttack[1]} : null;
-  if (clanAction) {
-    const action = {id:authorId,name:authorName||authorId,...clanAction};
-    const tempPath = "clan_actions.jsonl."+process.pid+".tmp";
-    commandWriteQueue = commandWriteQueue.then(async()=>{await appendFile("clan_actions.jsonl",JSON.stringify(action)+"\n","utf8");}).catch(error=>console.error("Could not queue clan action:",error.message));
+  const ludoJoin = /^!ludo\s+join$/i.test(message.trim());
+  const ludoRoll = /^!roll$/i.test(message.trim());
+  const ludoMove = message.trim().match(/^!move\s+([1-4])$/i);
+  const ludoAction = ludoJoin ? {command:"join"} : ludoRoll ? {command:"roll"} : ludoMove ? {command:"move",token:Number(ludoMove[1])} : null;
+  if (ludoAction) {
+    const action = {id:authorId,name:authorName||authorId,...ludoAction};
+    commandWriteQueue = commandWriteQueue.then(async()=>{await appendFile("ludo_actions.jsonl",JSON.stringify(action)+"\n","utf8");}).catch(error=>console.error("Could not queue Ludo action:",error.message));
   }
   if (/^!next$/i.test(message.trim())) queueStreamCommand(SONG_COMMAND_FILE, "next", "!next song skip", authorName || authorId);
   const songMatch = message.trim().match(/^!song\s+(\d+)$/i);
