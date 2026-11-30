@@ -1031,6 +1031,7 @@
         else if(snakeStarted){const nextId=wasCurrent?snakeOrder[snakeTurn%snakeOrder.length]:oldTurnId;snakeTurn=Math.max(0,snakeOrder.indexOf(nextId));snakeDice=0;}
         snakeMessage=name+" left the game.";snakeRender();return {ok:true};
       }
+      if(cmd==="players"){snakeMessage=snakeOrder.length?"PLAYERS: "+snakeOrder.map((pid,i)=>(i+1)+". "+snakePlayers[pid].name+" (square "+snakePlayers[pid].position+")").join(" · "):"No players yet. Type !join to enter.";snakeRender();return {ok:true};}
       if(cmd==="restart"){
         if(!snakeOrder.length)return {ok:false,reason:"no_players"};
         snakeReset(true);snakeRender();return {ok:true};
