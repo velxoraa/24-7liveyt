@@ -107,14 +107,15 @@ function sendReply(message) {
 function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text: message }) {
   if (!authorId || !message) return;
   const gameMatch = message.trim().match(/^!game\s+(off|anagram|ludo)$/i);
-  if (gameMatch) queueStreamCommand(GAME_COMMAND_FILE, gameMatch[1].toLowerCase(), "Game mode !game " + gameMatch[1].toLowerCase(), authorName || authorId);
-  const ludoJoin = /^!ludo\s+join$/i.test(message.trim());
-  const ludoRoll = /^!roll$/i.test(message.trim());
-  const ludoMove = message.trim().match(/^!move\s+([1-4])$/i);
-  const ludoAction = ludoJoin ? {command:"join"} : ludoRoll ? {command:"roll"} : ludoMove ? {command:"move",token:Number(ludoMove[1])} : null;
-  if (ludoAction) {
-    const action = {id:authorId,name:authorName||authorId,...ludoAction};
-    commandWriteQueue = commandWriteQueue.then(async()=>{await appendFile("ludo_actions.jsonl",JSON.stringify(action)+"\n","utf8");}).catch(error=>console.error("Could not queue Ludo action:",error.message));
+  if (gameMatch) { const mode = gameMatch[1].toLowerCase().startsWith("snake") ? "snake" : gameMatch[1].toLowerCase(); queueStreamCommand(GAME_COMMAND_FILE, mode, "Game mode !game " + mode, authorName || authorId); }
+  const trimmed = message.trim();
+  const snakeMatch = trimmed.match(/^!(join|leave|start|roll|players|restart)$/i);
+  const snakeAction = snakeMatch ? snakeMatch[1].toLowerCase() : null;
+  if (snakeAction) {
+    const action = { id: authorId, name: authorName || authorId, avatar: avatar || "", command: snakeAction };
+    commandWriteQueue = commandWriteQueue.then(async () => {
+      await appendFile("snake_actions.jsonl", JSON.stringify(action) + "\\n", "utf8");
+    }).catch(error => console.error("Could not queue Snake & Ladder action:", error.message));
   }
   if (/^!next$/i.test(message.trim())) queueStreamCommand(SONG_COMMAND_FILE, "next", "!next song skip", authorName || authorId);
   const songMatch = message.trim().match(/^!song\s+(\d+)$/i);
