@@ -738,6 +738,51 @@
       </div>
       <div class="sn-winner" id="sn-winner"><div class="sn-win-card"><div class="sn-win-label">🏆 KAXMOK CHAMPION 🏆</div><div style="margin:20px 0 8px"><img id="sn-win-avatar" class="sn-win-avatar" src="" alt="Winner profile picture"></div><div id="sn-win-name" class="sn-win-name">Winner</div><div style="font:800 14px 'JetBrains Mono',monospace;color:#c7d8ef">REACHED SQUARE 100!</div><div style="font-size:30px;margin-top:16px">🎉 🏆 🎉</div></div></div>
     </div>
+
+    <div id="detectiveGame" style="display:none;position:absolute;inset:0;z-index:12;padding:26px 34px;background:radial-gradient(ellipse at 50% 0%,#283b5d 0%,#111a2e 58%,#080d18 100%);font-family:'Plus Jakarta Sans',sans-serif;color:#f8fbff;overflow:hidden">
+      <style>
+        #detectiveGame .dt-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+        #detectiveGame .dt-brand{font:900 34px 'Outfit',sans-serif;letter-spacing:2px;color:#f6cf78}
+        #detectiveGame .dt-kicker{font:800 11px 'JetBrains Mono',monospace;letter-spacing:3px;color:#a9c9ee;margin-top:4px}
+        #detectiveGame .dt-status{border:1px solid #6e83a7;background:#1a2942;padding:12px 18px;border-radius:14px;text-align:right;font:800 12px 'JetBrains Mono',monospace;color:#f6cf78}
+        #detectiveGame .dt-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;height:565px}
+        #detectiveGame .dt-card{background:linear-gradient(145deg,#1b2b45,#101c30);border:1px solid #506987;border-radius:18px;padding:20px;box-shadow:inset 0 1px #ffffff12,0 10px 24px #0005}
+        #detectiveGame .dt-label{font:800 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#9fc8ed}
+        #detectiveGame .dt-case{font:900 30px 'Outfit',sans-serif;color:#fff;margin:12px 0}
+        #detectiveGame .dt-story{font:600 17px/1.65 'Plus Jakarta Sans',sans-serif;color:#e2eaf5}
+        #detectiveGame .dt-suspects{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+        #detectiveGame .dt-suspect{background:#243955;border:1px solid #617c9d;border-radius:12px;padding:13px;text-align:center}
+        #detectiveGame .dt-suspect b{display:block;font:900 18px 'Outfit',sans-serif;color:#f6cf78;margin-bottom:5px}
+        #detectiveGame .dt-suspect span{font-size:12px;color:#d5e0ed}
+        #detectiveGame .dt-clues{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+        #detectiveGame .dt-clue{background:#0d192b;border:1px solid #405978;border-left:4px solid #f6cf78;border-radius:10px;padding:12px;font:700 13px/1.5 'JetBrains Mono',monospace;color:#e6effa}
+        #detectiveGame .dt-side{display:flex;flex-direction:column;gap:14px;min-height:0}
+        #detectiveGame .dt-leaders{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+        #detectiveGame .dt-player{display:flex;align-items:center;gap:10px;background:#243955;border-radius:10px;padding:8px 10px}
+        #detectiveGame .dt-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #f6cf78;background:#101c30}
+        #detectiveGame .dt-player strong{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        #detectiveGame .dt-player b{font:900 14px 'JetBrains Mono',monospace;color:#f6cf78}
+        #detectiveGame .dt-feed{font:800 13px/1.6 'JetBrains Mono',monospace;color:#dbeafe;min-height:50px}
+        #detectiveGame .dt-win{display:none;position:absolute;inset:0;z-index:30;align-items:center;justify-content:center;background:#050b16ed}
+        #detectiveGame .dt-winbox{width:560px;padding:34px;text-align:center;border:2px solid #f6cf78;border-radius:26px;background:linear-gradient(145deg,#304565,#101b2d);box-shadow:0 0 60px #f6cf7840}
+        #detectiveGame .dt-winname{font:900 38px 'Outfit',sans-serif;color:#fff;margin:14px}
+      </style>
+      <div class="dt-top"><div><div class="dt-brand">🔎 MYSTERY DETECTIVE</div><div class="dt-kicker">KAXMOK CASE FILES · FIRST CORRECT ANSWER WINS</div></div><div class="dt-status">CASE STATUS<br><span id="dt-status" style="font-size:17px">READY TO INVESTIGATE</span></div></div>
+      <div class="dt-layout">
+        <div class="dt-card">
+          <div class="dt-label" id="dt-number">CASE FILE #001</div>
+          <div class="dt-case" id="dt-title">THE MISSING DIAMOND</div>
+          <div class="dt-story" id="dt-story"></div>
+          <div class="dt-suspects" id="dt-suspects"></div>
+          <div style="margin-top:18px"><div class="dt-label">DISCOVERED EVIDENCE</div><div class="dt-clues" id="dt-clues"></div></div>
+        </div>
+        <div class="dt-side">
+          <div class="dt-card" style="flex:1;min-height:0"><div class="dt-label">🏆 DETECTIVE LEADERBOARD</div><div class="dt-leaders" id="dt-leaders"></div></div>
+          <div class="dt-card"><div class="dt-label">LIVE INVESTIGATION</div><div class="dt-feed" id="dt-feed">Type !clue for evidence or !answer NAME to accuse a suspect.</div><div style="margin-top:12px;color:#b9cce2;font:800 11px/1.9 'JetBrains Mono',monospace">!clue — reveal next clue<br>!answer NAME — submit your answer<br>!detective — show case status<br>!nextcase — moderator starts next case</div></div>
+        </div>
+      </div>
+      <div class="dt-win" id="dt-win"><div class="dt-winbox"><div style="font:900 14px 'JetBrains Mono',monospace;letter-spacing:4px;color:#f6cf78">🏆 CASE SOLVED 🏆</div><img id="dt-win-avatar" class="dt-avatar" style="width:112px;height:112px;margin:20px auto 0" src="" alt="Winner profile picture"><div id="dt-win-name" class="dt-winname">Detective</div><div style="font:800 13px 'JetBrains Mono',monospace;color:#d5e4f7">FIRST TO CRACK THE CASE · +10 POINTS</div></div></div>
+    </div>
   </div>
 
   <script>
@@ -1056,14 +1101,63 @@
       }
       return {ok:false,reason:"unknown_command"};
     };
+    const detectiveCases=[
+      {title:"THE MISSING DIAMOND",story:"A diamond vanished from a locked mansion study at 9 PM. The study door was locked, but the window was slightly open.",suspects:[["ALEX","Reading in the library"],["MAYA","Preparing dinner"],["RYAN","Walking in the garden"]],clues:["The garden path was muddy after a short rain.","A muddy footprint was found just inside the study window.","Ryan's shoes were completely clean when questioned."],answer:"MAYA"},
+      {title:"THE SILENT BELL",story:"The school trophy disappeared during the lunch break. Three people were seen near the hall.",suspects:[["NINA","Practising in the music room"],["LEO","Playing in the courtyard"],["OMAR","Returning library books"]],clues:["The hall alarm was never triggered.","A thin trail of blue paint led toward the music room.","Nina had blue paint on her art apron."],answer:"NINA"},
+      {title:"THE LAST CUPCAKE",story:"The final cupcake disappeared from a kitchen counter before the party began.",suspects:[["BEN","Decorating the living room"],["IVY","Washing dishes"],["NOAH","Setting the table"]],clues:["A small swirl of frosting was found on a napkin.","The napkin was beside the sink.","Ivy said she had not touched any food, but frosting was on her sleeve."],answer:"IVY"},
+      {title:"THE LIBRARY NOTE",story:"A secret note vanished from a library desk just before closing time.",suspects:[["ELLA","Shelving books"],["MAX","Checking the clock"],["ZOE","Dusting the desk"]],clues:["The note was tucked under a book.","Only one book had fresh dust marks where it had been moved.","Zoe was assigned to dust that exact desk."],answer:"ZOE"}
+    ];
+    let detectiveCaseIndex=0,detectiveClueCount=0,detectiveSolved=false,detectiveScores={},detectivePlayers={},detectiveMessage="Investigation open. Type !clue or !answer NAME.";
+    function dtEsc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function detectiveRender(){
+      const c=detectiveCases[detectiveCaseIndex],$id=id=>document.getElementById(id);
+      $id("dt-number").textContent="CASE FILE #"+String(detectiveCaseIndex+1).padStart(3,"0");
+      $id("dt-title").textContent=c.title;$id("dt-story").textContent=c.story;
+      $id("dt-status").textContent=detectiveSolved?"CASE SOLVED":"INVESTIGATION LIVE";
+      $id("dt-suspects").innerHTML=c.suspects.map(([n,d])=>'<div class="dt-suspect"><b>'+dtEsc(n)+'</b><span>'+dtEsc(d)+'</span></div>').join("");
+      $id("dt-clues").innerHTML=detectiveClueCount?c.clues.slice(0,detectiveClueCount).map((v,i)=>'<div class="dt-clue">CLUE '+(i+1)+': '+dtEsc(v)+'</div>').join(""):'<div class="dt-clue" style="opacity:.65">No evidence revealed yet. Type !clue</div>';
+      const top=Object.values(detectiveScores).sort((a,b)=>b.points-a.points).slice(0,6);
+      $id("dt-leaders").innerHTML=top.length?top.map((p,i)=>'<div class="dt-player"><img class="dt-avatar" src="'+dtEsc(p.avatar)+'" onerror="this.style.visibility=\'hidden\'"><strong>'+(i+1)+'. '+dtEsc(p.name)+'</strong><b>'+p.points+'</b></div>').join(""):'<div class="dt-feed">No detectives scored yet.</div>';
+      $id("dt-feed").textContent=detectiveMessage;
+    }
+    window.applyDetectiveAction=action=>{
+      if(!action||!action.id)return {ok:false,reason:"inactive"};
+      const id=String(action.id),name=String(action.name||"Detective").slice(0,32),cmd=String(action.command||"").toLowerCase();
+      if(!detectivePlayers[id])detectivePlayers[id]={name,avatar:String(action.avatar||"")};
+      else {detectivePlayers[id].name=name;if(action.avatar)detectivePlayers[id].avatar=String(action.avatar);}
+      if(cmd==="clue"){
+        if(detectiveSolved)return {ok:false,reason:"case_solved"};
+        if(detectiveClueCount>=detectiveCases[detectiveCaseIndex].clues.length)return {ok:false,reason:"all_clues_revealed"};
+        detectiveClueCount++;detectiveMessage=name+" revealed clue "+detectiveClueCount+".";detectiveRender();return {ok:true};
+      }
+      if(cmd==="status"){detectiveMessage="CASE "+(detectiveCaseIndex+1)+": "+detectiveCases[detectiveCaseIndex].title+" · "+detectiveClueCount+" clues revealed.";detectiveRender();return {ok:true};}
+      if(cmd==="answer"){
+        if(detectiveSolved)return {ok:false,reason:"case_solved"};
+        const guess=String(action.answer||"").trim().toUpperCase().replace(/[^A-Z]/g,"");
+        const correct=detectiveCases[detectiveCaseIndex].answer.replace(/[^A-Z]/g,"");
+        if(!guess)return {ok:false,reason:"empty_answer"};
+        if(guess!==correct){detectiveMessage=name+" made an incorrect accusation. Keep investigating!";detectiveRender();return {ok:false,reason:"incorrect_answer"};}
+        detectiveSolved=true;
+        if(!detectiveScores[id])detectiveScores[id]={name,avatar:String(action.avatar||""),points:0};
+        detectiveScores[id].name=name;detectiveScores[id].avatar=String(action.avatar||detectiveScores[id].avatar||"");detectiveScores[id].points+=10;
+        detectiveMessage=name+" solved the case first! +10 points.";const win=$id("dt-win");$id("dt-win-avatar").src=detectiveScores[id].avatar||"";$id("dt-win-name").textContent=name;win.style.display="flex";detectiveRender();return {ok:true,points:10};
+      }
+      if(cmd==="nextcase"){
+        if(!action.isModerator)return {ok:false,reason:"moderator_only"};
+        detectiveCaseIndex=(detectiveCaseIndex+1)%detectiveCases.length;detectiveClueCount=0;detectiveSolved=false;detectiveMessage="New case opened! Type !clue to reveal evidence.";const win=$id("dt-win");win.style.display="none";detectiveRender();return {ok:true};
+      }
+      return {ok:false,reason:"unknown_command"};
+    };
     function setGameMode(mode){
       snakeMode=mode==="snake";
+      const detectiveMode=mode==="detective";
       const visible=mode!=="off";
       const cabinet=$("cabinet");if(cabinet)cabinet.style.display=visible?"block":"none";
       for(const id of ["header","rack","timer-section","columns","leader","notice","help"]){const el=$(id);if(el)el.style.display=mode==="anagram"?"":"none";}
       const emojiGame=$("emojiGame");if(emojiGame)emojiGame.style.display="none";
       const snakeGame=$("snakeGame");if(snakeGame)snakeGame.style.display=snakeMode?"block":"none";
-      if(mode==="anagram")render();if(snakeMode)snakeRender();return {ok:true,mode};
+      const detectiveGame=$("detectiveGame");if(detectiveGame)detectiveGame.style.display=detectiveMode?"block":"none";
+      if(mode==="anagram")render();if(snakeMode)snakeRender();if(detectiveMode)detectiveRender();return {ok:true,mode};
     }
     window.setGameMode=setGameMode;
     window.submitChatWord = (id, name, raw) => {
