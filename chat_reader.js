@@ -109,10 +109,10 @@ function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text
   const gameMatch = message.trim().match(/^!game\s+(off|anagram|snake|snakeladder|detective)$/i);
   if (gameMatch) { const mode = gameMatch[1].toLowerCase().startsWith("snake") ? "snake" : gameMatch[1].toLowerCase(); queueStreamCommand(GAME_COMMAND_FILE, mode, "Game mode !game " + mode, authorName || authorId); }
   const trimmed = message.trim();
-  const detectiveAnswer = trimmed.match(/^!answer\\s+(.{1,60})$/i);
+  const detectiveAnswer = trimmed.match(/^!answer\s+(.{1,60})$/i);
   const detectiveCommand = trimmed.match(/^!(clue|detective|nextcase)$/i);
   if (detectiveAnswer || detectiveCommand) {
-    const command = detectiveAnswer ? "answer" : detectiveCommand[1].toLowerCase();
+    const command = detectiveAnswer ? "answer" : (detectiveCommand[1].toLowerCase() === "detective" ? "status" : detectiveCommand[1].toLowerCase());
     const action = { id: authorId, name: authorName || authorId, avatar: avatar || "", command, answer: detectiveAnswer ? detectiveAnswer[1].trim() : "", isModerator: Boolean(isModerator) };
     commandWriteQueue = commandWriteQueue.then(async () => {
       await appendFile("detective_actions.jsonl", JSON.stringify(action) + "\\n", "utf8");
