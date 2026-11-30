@@ -40,6 +40,7 @@ async function consumeSnakeActions(){
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
 }
 async function consumeDetectiveActions(){
+ if(currentGameMode!=="detective")return;
  const file="detective_actions.jsonl";if(!existsSync(file))return;
  const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
  let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\\r?\\n/).filter(Boolean)}catch{}
