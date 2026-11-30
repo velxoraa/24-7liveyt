@@ -702,33 +702,36 @@
 
     <div id="notice"><span class="notice-badge">MATCH</span><span id="notice-text"></span></div>
     <div id="help"><span>CHAT COMMAND:</span> TYPE YOUR WORD DIRECTLY IN CHAT · NO PREFIX NEEDED</div>
-    <div id="clanWars" style="display:none;position:absolute;inset:0;z-index:10;padding:22px 30px;background:radial-gradient(ellipse at 50% 0%,#25456a 0%,#101a35 55%,#090f20 100%);color:#fff;font-family:'Outfit',sans-serif;overflow:hidden">
-<style>
-#clanWars .cw-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-#clanWars .cw-title{font:900 34px 'Outfit',sans-serif;letter-spacing:2px;color:#ffe18a;text-shadow:0 3px 12px #000}
-#clanWars .cw-sub{font:800 12px 'JetBrains Mono',monospace;letter-spacing:2px;color:#9ee8ff}
-#clanWars .cw-hud{display:flex;gap:12px}
-#clanWars .cw-pill{padding:9px 15px;border-radius:12px;background:#101d36;border:1px solid #47658b;font:800 14px 'JetBrains Mono',monospace}
-#clanWars .cw-map{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:490px}
-#clanWars .cw-clan{border-radius:20px;padding:15px;background:linear-gradient(160deg,rgba(24,43,70,.96),rgba(10,20,38,.98));border:2px solid var(--team);box-shadow:0 10px 25px #0008;overflow:hidden}
-#clanWars .cw-clanhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font:900 20px 'Outfit',sans-serif;color:var(--team)}
-#clanWars .cw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start}
-#clanWars .cw-base{min-height:124px;padding:10px 6px;text-align:center;border-radius:13px;background:linear-gradient(160deg,#263d5d,#14243c);border:1px solid #58708e;position:relative;overflow:hidden}
-#clanWars .cw-avatar{font-size:36px;line-height:1.2;filter:drop-shadow(0 4px 3px #0008)}
-#clanWars .cw-name{font:800 13px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px auto 6px;max-width:100%}
-#clanWars .cw-level{font:800 10px 'JetBrains Mono',monospace;color:#f9d77b}
-#clanWars .cw-hp{height:7px;background:#080f1d;border-radius:8px;margin:7px 5px 3px;overflow:hidden}
-#clanWars .cw-hp>i{display:block;height:100%;background:linear-gradient(90deg,#49df91,#b5f47a);border-radius:8px;transition:width .35s}
-#clanWars .cw-empty{grid-column:1/-1;padding:55px 8px;text-align:center;color:#9fb2cc;font:700 14px 'JetBrains Mono',monospace}
-#clanWars .cw-bottom{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:13px}
-#clanWars .cw-feed{flex:1;min-width:0;padding:11px 14px;border-radius:12px;background:#0b1427;border:1px solid #344968;font:700 13px 'JetBrains Mono',monospace;color:#d6e7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#clanWars .cw-help{font:800 11px 'JetBrains Mono',monospace;color:#c7d8ef;line-height:1.7;text-align:right}
-#clanWars .cw-red{color:#ff8585} #clanWars .cw-blue{color:#79c7ff}
-</style>
-<div class="cw-top"><div><div class="cw-title">⚔ KAXMOK CLAN WARS</div><div class="cw-sub">BUILD YOUR BASE · DEFEND YOUR CLAN · WIN THE WAR</div></div><div class="cw-hud"><div class="cw-pill">⏱ <span id="cw-time">WAITING</span></div><div class="cw-pill">🔴 <span id="cw-redscore">0</span></div><div class="cw-pill">🔵 <span id="cw-bluescore">0</span></div></div></div>
-<div class="cw-map"><section class="cw-clan" style="--team:#ff7777"><div class="cw-clanhead"><span>🔴 RED CLAN</span><span id="cw-redcount">0 PLAYERS</span></div><div class="cw-grid" id="cw-red"></div></section><section class="cw-clan" style="--team:#70c9ff"><div class="cw-clanhead"><span>🔵 BLUE CLAN</span><span id="cw-bluecount">0 PLAYERS</span></div><div class="cw-grid" id="cw-blue"></div></section></div>
-<div class="cw-bottom"><div class="cw-feed" id="cw-feed">Type !join red or !join blue to enter the war!</div><div class="cw-help">!join red / !join blue &nbsp; !upgrade &nbsp; !attack @name<br>WAR STARTS AUTOMATICALLY WHEN BOTH CLANS HAVE PLAYERS</div></div>
-</div>
+    <div id="ludoGame" style="display:none;position:absolute;inset:0;z-index:10;padding:18px 28px;background:radial-gradient(ellipse at 50% 0%,#25456a 0%,#101a35 58%,#090f20 100%);color:#fff;font-family:'Outfit',sans-serif;overflow:hidden">
+      <style>
+        #ludoGame .ld-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+        #ludoGame .ld-title{font:900 34px 'Outfit',sans-serif;letter-spacing:2px;color:#ffe18a}
+        #ludoGame .ld-sub{font:800 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#9ee8ff}
+        #ludoGame .ld-layout{display:flex;gap:24px;align-items:center;justify-content:center;height:570px}
+        #ludoGame .ld-board{width:550px;height:550px;flex:0 0 550px;filter:drop-shadow(0 12px 22px #0009)}
+        #ludoGame .ld-side{width:440px;display:flex;flex-direction:column;gap:12px}
+        #ludoGame .ld-card{background:#101d36;border:1px solid #47658b;border-radius:15px;padding:13px 16px}
+        #ludoGame .ld-player{display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;background:#172945;margin-top:7px;border-left:5px solid var(--pc)}
+        #ludoGame .ld-player.active{background:#294366;box-shadow:0 0 0 1px #ffe18a}
+        #ludoGame .ld-avatar{font-size:26px}
+        #ludoGame .ld-name{font:800 15px 'Plus Jakarta Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+        #ludoGame .ld-meta{font:800 10px 'JetBrains Mono',monospace;color:#b9cbe2}
+        #ludoGame .ld-dice{font-size:52px;text-align:center;line-height:1.2}
+        #ludoGame .ld-feed{font:800 13px 'JetBrains Mono',monospace;color:#d6e7ff;min-height:40px}
+        #ludoGame .ld-help{font:800 11px 'JetBrains Mono',monospace;color:#c7d8ef;line-height:1.8}
+        @media(max-width:900px){#ludoGame{padding:10px!important}#ludoGame .ld-layout{gap:10px}#ludoGame .ld-board{width:440px;height:440px;flex-basis:440px}#ludoGame .ld-side{width:340px}}
+      </style>
+      <div class="ld-head"><div><div class="ld-title">🎲 KAXMOK LUDO</div><div class="ld-sub">ROLL THE DICE · RACE YOUR TOKENS HOME</div></div><div class="ld-card"><div class="ld-meta">GAME STATUS</div><div id="ld-status" style="font:900 17px 'JetBrains Mono',monospace;color:#ffe18a">WAITING FOR PLAYERS</div></div></div>
+      <div class="ld-layout">
+        <svg id="ld-board" class="ld-board" viewBox="0 0 560 560" role="img" aria-label="Ludo board"></svg>
+        <div class="ld-side">
+          <div class="ld-card"><div class="ld-meta">PLAYERS · MAX 4</div><div id="ld-players"></div></div>
+          <div class="ld-card" style="display:flex;align-items:center;justify-content:space-between"><div><div class="ld-meta">CURRENT TURN</div><div id="ld-turn" style="font:900 20px 'Outfit',sans-serif">Waiting...</div></div><div class="ld-dice" id="ld-dice">🎲</div></div>
+          <div class="ld-card ld-feed" id="ld-feed">Type !ludo join to enter the game.</div>
+          <div class="ld-card ld-help">!ludo join — join the game<br>!roll — roll the dice on your turn<br>!move 1 — move token 1–4<br><span style="color:#ffe18a">A 6 brings a token out. First to get all 4 home wins!</span></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -978,79 +981,84 @@
         : `<div class="empty-leader">BE THE FIRST WORD HUNTER!</div>`;
     }
 
-    let clanMode=false,clanPlayers={},clanScores={red:0,blue:0},clanStartedAt=0,clanRoundOver=false,clanRound=1;
-    const clanAvatars=["🛡️","🧙","🧝","🧌","🐲","🦊","🐼","🦁","🧑‍🚀","🥷","🧚","🐸"];
-    const clanEsc=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    function clanNotice(message){const el=$("cw-feed");if(el)el.textContent=message;}
-    function clanRender(){
-      const red=Object.values(clanPlayers).filter(p=>p.team==="red"),blue=Object.values(clanPlayers).filter(p=>p.team==="blue");
-      for(const [team,list] of [["red",red],["blue",blue]]){
-        const host=$("cw-"+team);
-        host.innerHTML=list.length?list.map(p=>'<div class="cw-base"><div class="cw-avatar">'+p.avatar+'</div><div class="cw-name" title="'+clanEsc(p.name)+'">'+clanEsc(p.name)+'</div><div class="cw-level">LEVEL '+p.level+' · '+p.gold+' GOLD</div><div class="cw-hp"><i style="width:'+p.hp+'%"></i></div><div class="cw-level">'+p.hp+'% BASE HP</div></div>').join(""):'<div class="cw-empty">🏰<br>Waiting for clan members...<br>Join with !join '+team+'</div>';
+    let ludoMode=false,ludoPlayers={},ludoOrder=[],ludoTurn=0,ludoDice=0,ludoPending=false,ludoStarted=false,ludoFinished=false,ludoMessage="Type !ludo join to enter the game.";
+    const ludoColors=[{name:"RED",hex:"#f05252",avatar:"🦊",start:0},{name:"BLUE",hex:"#45a6ff",avatar:"🐼",start:13},{name:"YELLOW",hex:"#f4c542",avatar:"🦁",start:26},{name:"GREEN",hex:"#42d392",avatar:"🐸",start:39}];
+    const ludoEsc=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const ludoTrack=(()=>{const a=[];for(let x=0;x<14;x++)a.push([x,0]);for(let y=1;y<14;y++)a.push([13,y]);for(let x=12;x>=0;x--)a.push([x,13]);for(let y=12;y>=1;y--)a.push([0,y]);return a;})();
+    const ludoSafe=new Set([0,8,13,21,26,34,39,47]);
+    function ludoCell(x,y,fill,stroke="#344968"){return '<rect x="'+(x*40+2)+'" y="'+(y*40+2)+'" width="36" height="36" rx="5" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.5"/>';}
+    function ludoToken(cx,cy,color,label){return '<circle cx="'+cx+'" cy="'+cy+'" r="12" fill="'+color+'" stroke="#fff" stroke-width="2"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="11" font-weight="900" fill="#142033">'+label+'</text>';}
+    function ludoRenderBoard(){
+      const svg=$("ld-board");if(!svg)return;
+      let out='<rect x="0" y="0" width="560" height="560" rx="18" fill="#e8edf5"/>';
+      const zones=[{x:1,y:1,c:"#f05252",label:"RED"},{x:10,y:1,c:"#45a6ff",label:"BLUE"},{x:10,y:10,c:"#f4c542",label:"YELLOW"},{x:1,y:10,c:"#42d392",label:"GREEN"}];
+      for(const z of zones){out+='<rect x="'+(z.x*40+2)+'" y="'+(z.y*40+2)+'" width="118" height="118" rx="14" fill="'+z.c+'" opacity=".92"/><rect x="'+(z.x*40+20)+'" y="'+(z.y*40+20)+'" width="82" height="82" rx="12" fill="#f8fafc"/><text x="'+(z.x*40+61)+'" y="'+(z.y*40+15)+'" text-anchor="middle" font-size="10" font-weight="900" fill="#172033">'+z.label+'</text>';}
+      for(let i=0;i<ludoTrack.length;i++){const [x,y]=ludoTrack[i];const safe=ludoSafe.has(i);out+=ludoCell(x,y,safe?"#dce7f7":"#fff",safe?"#e0b94f":"#8292a8");}
+      const lanes=[{c:"#f05252",pts:[[6,1],[6,2],[6,3],[6,4],[6,5],[6,6]]},{c:"#45a6ff",pts:[[12,6],[11,6],[10,6],[9,6],[8,6],[7,6]]},{c:"#f4c542",pts:[[7,12],[7,11],[7,10],[7,9],[7,8],[7,7]]},{c:"#42d392",pts:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]]}];
+      for(const lane of lanes)for(const [x,y] of lane.pts)out+=ludoCell(x,y,lane.c,"#fff");
+      out+='<path d="M280 240 L320 280 L280 320 L240 280 Z" fill="#fff" stroke="#66758a" stroke-width="2"/><text x="280" y="285" text-anchor="middle" font-size="15" font-weight="900" fill="#172033">HOME</text>';
+      for(const [id,p] of Object.entries(ludoPlayers)){
+        const color=ludoColors[p.color].hex;
+        p.tokens.forEach((step,n)=>{let x,y;if(step<0){const base=[[3,3],[11,3],[11,11],[3,11]][p.color];x=(base[0]+(n%2)*1.15)*40+20;y=(base[1]+Math.floor(n/2)*1.15)*40+20;}else if(step>=52){const lane=lanes[p.color].pts[Math.min(5,step-52)];x=lane[0]*40+20;y=lane[1]*40+20;}else{const idx=(ludoColors[p.color].start+step)%52;const cell=ludoTrack[idx];x=cell[0]*40+20;y=cell[1]*40+20;}out+=ludoToken(x,y,color,String(n+1));});
       }
-      $("cw-redcount").textContent=red.length+" PLAYERS";$("cw-bluecount").textContent=blue.length+" PLAYERS";
-      $("cw-redscore").textContent=clanScores.red;$("cw-bluescore").textContent=clanScores.blue;
-      $("cw-time").textContent=clanStartedAt?(clanRoundOver?"ROUND OVER":Math.max(0,Math.ceil(120-(Date.now()-clanStartedAt)/1000))+"s"):"WAITING";
+      svg.innerHTML=out;
     }
-    function clanStartIfReady(){
-      const red=Object.values(clanPlayers).some(p=>p.team==="red"),blue=Object.values(clanPlayers).some(p=>p.team==="blue");
-      if(red&&blue&&!clanStartedAt&&!clanRoundOver){clanStartedAt=Date.now();clanNotice("⚔ WAR STARTED! Attack an enemy base with !attack @name");}
+    function ludoRender(){
+      const players=$("ld-players");if(players){players.innerHTML=ludoOrder.map((id)=>{const p=ludoPlayers[id],active=ludoStarted&&id===ludoOrder[ludoTurn];const home=p.tokens.filter(t=>t===57).length;return '<div class="ld-player '+(active?"active":"")+'" style="--pc:'+ludoColors[p.color].hex+'"><span class="ld-avatar">'+ludoColors[p.color].avatar+'</span><span class="ld-name">'+ludoEsc(p.name)+'</span><span class="ld-meta">'+home+'/4 HOME</span></div>';}).join("")||'<div class="ld-meta" style="padding:14px">Waiting for players…</div>';}
+      const turn=$("ld-turn"),dice=$("ld-dice"),status=$("ld-status"),feed=$("ld-feed");
+      if(turn)turn.textContent=ludoStarted&&!ludoFinished?(ludoPlayers[ludoOrder[ludoTurn]]?.name||"Waiting"):"Waiting...";
+      if(dice)dice.textContent=ludoDice?["⚀","⚁","⚂","⚃","⚄","⚅"][ludoDice-1]:"🎲";
+      if(status)status.textContent=ludoFinished?"GAME OVER":ludoStarted?"IN PROGRESS":ludoOrder.length+"/2 PLAYERS";
+      if(feed)feed.textContent=ludoMessage;
+      ludoRenderBoard();
     }
-    window.applyClanAction=(action)=>{
-      if(!clanMode||!action||!action.id)return {ok:false,reason:"inactive"};
+    function ludoNextTurn(){ludoTurn=(ludoTurn+1)%ludoOrder.length;ludoDice=0;ludoPending=false;}
+    function ludoCanMove(p,dice){return p.tokens.some(t=>t<0?dice===6:t+dice<=57);}
+    function ludoStartIfReady(){if(ludoOrder.length>=2&&!ludoStarted){ludoStarted=true;ludoTurn=0;ludoMessage="🎲 LUDO STARTED! "+ludoPlayers[ludoOrder[0]].name+" rolls first.";}}
+    window.applyLudoAction=(action)=>{
+      if(!ludoMode||!action||!action.id)return {ok:false,reason:"inactive"};
       const id=String(action.id),name=String(action.name||"Player").slice(0,22),cmd=String(action.command||"").toLowerCase();
       if(cmd==="join"){
-        const team=action.team==="blue"?"blue":"red";
-        if(clanPlayers[id])return {ok:false,reason:"already_joined"};
-        const count=Object.keys(clanPlayers).length;
-        clanPlayers[id]={id,name,team,avatar:clanAvatars[count%clanAvatars.length],hp:100,level:1,gold:100};
-        clanNotice(name+" joined "+team.toUpperCase()+" CLAN!");
-        clanStartIfReady();clanRender();return {ok:true};
+        if(ludoFinished){ludoPlayers={};ludoOrder=[];ludoTurn=0;ludoDice=0;ludoPending=false;ludoStarted=false;ludoFinished=false;}
+        if(ludoStarted)return {ok:false,reason:"game_already_started"};
+        if(ludoPlayers[id])return {ok:false,reason:"already_joined"};
+        if(ludoOrder.length>=4)return {ok:false,reason:"game_full"};
+        const color=ludoOrder.length;ludoPlayers[id]={id,name,color,tokens:[-1,-1,-1,-1]};ludoOrder.push(id);
+        ludoMessage=name+" joined as "+ludoColors[color].name+"!";ludoStartIfReady();ludoRender();return {ok:true};
       }
-      const player=clanPlayers[id];if(!player)return {ok:false,reason:"join_first"};
-      if(clanRoundOver)return {ok:false,reason:"round_over"};
-      if(cmd==="upgrade"){
-        if(player.gold<50)return {ok:false,reason:"need_gold"};
-        player.gold-=50;player.level=Math.min(5,player.level+1);
-        clanNotice("🏗 "+name+" upgraded to BASE LEVEL "+player.level+"!");
-      }else if(cmd==="attack"){
-        if(!clanStartedAt)return {ok:false,reason:"war_not_started"};
-        let targetName=String(action.target||"").replace(/^@/,"").toLowerCase();
-        let targets=Object.values(clanPlayers).filter(p=>p.team!==player.team&&p.hp>0&&(!targetName||p.name.toLowerCase()===targetName));
-        if(!targets.length)return {ok:false,reason:"no_enemy_target"};
-        const target=targets[Math.floor(Math.random()*targets.length)],damage=Math.max(5,Math.min(35,12+player.level*5-(target.level-1)*2));
-        target.hp=Math.max(0,target.hp-damage);player.gold=Math.min(250,player.gold+10);
-        clanScores[player.team]+=damage;
-        clanNotice("⚔ "+name+" hit "+target.name+"'s base for "+damage+" damage!");
+      if(!ludoStarted||ludoFinished)return {ok:false,reason:"game_not_running"};
+      if(ludoOrder[ludoTurn]!==id)return {ok:false,reason:"not_your_turn"};
+      const player=ludoPlayers[id];
+      if(cmd==="roll"){
+        if(ludoPending)return {ok:false,reason:"move_token_first"};
+        ludoDice=1+Math.floor(Math.random()*6);ludoPending=true;
+        if(!ludoCanMove(player,ludoDice)){ludoMessage=name+" rolled "+ludoDice+" — no legal move. Turn passed.";ludoNextTurn();}
+        else ludoMessage=name+" rolled "+ludoDice+"! Type !move 1-4.";
+      }else if(cmd==="move"){
+        if(!ludoPending)return {ok:false,reason:"roll_first"};
+        const token=Number(action.token)-1;if(!Number.isInteger(token)||token<0||token>3)return {ok:false,reason:"choose_token_1_to_4"};
+        const old=player.tokens[token],dice=ludoDice;
+        if(old<0&&dice!==6)return {ok:false,reason:"need_six_to_start"};
+        if(old>=0&&old+dice>57)return {ok:false,reason:"exact_roll_needed"};
+        const next=old<0?0:old+dice;player.tokens[token]=next;
+        let captured=false;
+        if(next<52){const square=(ludoColors[player.color].start+next)%52;if(!ludoSafe.has(square)){for(const enemyId of ludoOrder){const enemy=ludoPlayers[enemyId];if(enemyId===id)continue;enemy.tokens=enemy.tokens.map(t=>{if(t>=0&&t<52&&(ludoColors[enemy.color].start+t)%52===square){captured=true;return -1;}return t;});}}}
+        if(player.tokens.every(t=>t===57)){ludoFinished=true;ludoMessage="🏆 "+name+" WINS KAXMOK LUDO!";}
+        else if(dice===6||captured){ludoPending=false;ludoDice=0;ludoMessage=name+(captured?" captured a token!":" rolled a 6!")+" Play again.";}
+        else{ludoMessage=name+" moved token "+(token+1)+". Next turn.";ludoNextTurn();}
       }else return {ok:false,reason:"unknown_command"};
-      const remaining=Object.values(clanPlayers).filter(p=>p.team==="red"&&p.hp>0).length+Object.values(clanPlayers).filter(p=>p.team==="blue"&&p.hp>0).length;
-      const aliveRed=Object.values(clanPlayers).some(p=>p.team==="red"&&p.hp>0),aliveBlue=Object.values(clanPlayers).some(p=>p.team==="blue"&&p.hp>0);
-      if(clanStartedAt&&(!aliveRed||!aliveBlue)){clanRoundOver=true;clanNotice(!aliveBlue?"🏆 RED CLAN WINS THE WAR!":"🏆 BLUE CLAN WINS THE WAR!");}
-      clanRender();return {ok:true};
+      ludoRender();return {ok:true};
     };
     function setGameMode(mode){
-      clanMode=mode==="clanwars";
+      ludoMode=mode==="ludo";
       const visible=mode!=="off";
-      const cabinet=$("cabinet");
-      if(cabinet)cabinet.style.display=visible?"block":"none";
-      for(const id of ["header","rack","timer-section","columns","leader","notice","help"]){
-        const el=$(id);
-        if(el)el.style.display=mode==="anagram"?"":"none";
-      }
-      const emojiGame=$("emojiGame");
-      if(emojiGame)emojiGame.style.display="none";
-      const clanWars=$("clanWars");
-      if(clanWars)clanWars.style.display=clanMode?"block":"none";
-      if(mode==="anagram")render();
-      if(clanMode)clanRender();
-      return {ok:true,mode};
+      const cabinet=$("cabinet");if(cabinet)cabinet.style.display=visible?"block":"none";
+      for(const id of ["header","rack","timer-section","columns","leader","notice","help"]){const el=$(id);if(el)el.style.display=mode==="anagram"?"":"none";}
+      const emojiGame=$("emojiGame");if(emojiGame)emojiGame.style.display="none";
+      const ludoGame=$("ludoGame");if(ludoGame)ludoGame.style.display=ludoMode?"block":"none";
+      if(mode==="anagram")render();if(ludoMode)ludoRender();return {ok:true,mode};
     }
     window.setGameMode=setGameMode;
-    setInterval(()=>{
-      if(!clanMode||!clanStartedAt||clanRoundOver)return;
-      if(Date.now()-clanStartedAt>=120000){clanRoundOver=true;clanNotice(clanScores.red>=clanScores.blue?"🏆 RED CLAN WINS ON DAMAGE!":"🏆 BLUE CLAN WINS ON DAMAGE!");}
-      clanRender();
-    },1000);
     window.submitChatWord = (id, name, raw) => {
       const word = clean(raw);
       if (!/^[A-Z]{3,8}$/.test(word)) return { ok: false, reason: "invalid" };
