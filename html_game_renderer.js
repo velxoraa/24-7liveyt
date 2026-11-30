@@ -32,6 +32,13 @@ async function consume(){
   await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
  }finally{queueBusy=false}
 }
+async function consumeClanActions(){
+ const file="clan_actions.jsonl";if(!existsSync(file))return;
+ const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
+ let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\\r?\\n/).filter(Boolean)}catch{}
+ for(const line of lines){try{const action=JSON.parse(line);const result=await page.evaluate(a=>window.applyClanAction(a),action);if(result?.ok)console.error("CLAN_ACTION "+action.name+" "+action.command);else if(result?.reason!=="inactive")console.error("CLAN_ACTION_REJECTED "+action.name+" "+result?.reason);}catch(err){console.error("Clan action error",err.message)}}
+ await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
+}
 async function consumeGameCommand(){
  if(!existsSync(GAME_COMMAND))return;
  const tmp=GAME_COMMAND+".processing";
@@ -39,7 +46,7 @@ async function consumeGameCommand(){
  let command="";
  try{command=(await readFile(tmp,"utf8")).trim().toLowerCase()}catch{}
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
- if(["off","anagram","emoji"].includes(command)){
+ if(["off","anagram","clanwars"].includes(command)){
   currentGameMode=command;
   const result=await page.evaluate(mode=>window.setGameMode(mode),command);
   console.error("GAME_MODE "+command.toUpperCase()+" "+JSON.stringify(result));
