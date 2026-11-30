@@ -1031,10 +1031,16 @@
     function setGameMode(mode){
       clanMode=mode==="clanwars";
       const visible=mode!=="off";
-      $("cabinet").style.display=visible?"block":"none";
-      for(const id of ["header","rack","timer-section","columns","leader","notice","help"])$(id).style.display=mode==="anagram"?"":"none";
-      $("emojiGame").style.display="none";
-      $("clanWars").style.display=clanMode?"block":"none";
+      const cabinet=$("cabinet");
+      if(cabinet)cabinet.style.display=visible?"block":"none";
+      for(const id of ["header","rack","timer-section","columns","leader","notice","help"]){
+        const el=$(id);
+        if(el)el.style.display=mode==="anagram"?"":"none";
+      }
+      const emojiGame=$("emojiGame");
+      if(emojiGame)emojiGame.style.display="none";
+      const clanWars=$("clanWars");
+      if(clanWars)clanWars.style.display=clanMode?"block":"none";
       if(mode==="anagram")render();
       if(clanMode)clanRender();
       return {ok:true,mode};
