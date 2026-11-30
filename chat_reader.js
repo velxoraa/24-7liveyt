@@ -106,7 +106,7 @@ function sendReply(message) {
 
 function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text: message }) {
   if (!authorId || !message) return;
-  const gameMatch = message.trim().match(/^!game\s+(off|anagram|ludo)$/i);
+  const gameMatch = message.trim().match(/^!game\s+(off|anagram|snake|snakeladder)$/i);
   if (gameMatch) { const mode = gameMatch[1].toLowerCase().startsWith("snake") ? "snake" : gameMatch[1].toLowerCase(); queueStreamCommand(GAME_COMMAND_FILE, mode, "Game mode !game " + mode, authorName || authorId); }
   const trimmed = message.trim();
   const snakeMatch = trimmed.match(/^!(join|leave|start|roll|players|restart)$/i);
