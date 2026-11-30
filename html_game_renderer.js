@@ -35,13 +35,6 @@ async function consume(){
 async function consumeClanActions(){
  const file="clan_actions.jsonl";if(!existsSync(file))return;
  const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
- let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\\r?\\n/).filter(Boolean)}catch{}
- for(const line of lines){try{const action=JSON.parse(line);const result=await page.evaluate(a=>window.applyClanAction(a),action);if(result?.ok)console.error("CLAN_ACTION "+action.name+" "+action.command);else if(result?.reason!=="inactive")console.error("CLAN_ACTION_REJECTED "+action.name+" "+result?.reason);}catch(err){console.error("Clan action error",err.message)}}
- await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
-}
-async function consumeClanActions(){
- const file="clan_actions.jsonl";if(!existsSync(file))return;
- const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
  let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\r?\n/).filter(Boolean)}catch{}
  for(const line of lines){try{const action=JSON.parse(line);const result=await page.evaluate(a=>window.applyClanAction(a),action);if(result?.ok)console.error("CLAN_ACTION "+action.name+" "+action.command);else if(result?.reason!=="inactive")console.error("CLAN_ACTION_REJECTED "+action.name+" "+result?.reason);}catch(err){console.error("Clan action error",err.message)}}
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
