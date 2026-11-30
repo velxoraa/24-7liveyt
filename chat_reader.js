@@ -106,9 +106,18 @@ function sendReply(message) {
 
 function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text: message }) {
   if (!authorId || !message) return;
-  const gameMatch = message.trim().match(/^!game\s+(off|anagram|snake|snakeladder)$/i);
+  const gameMatch = message.trim().match(/^!game\s+(off|anagram|snake|snakeladder|detective)$/i);
   if (gameMatch) { const mode = gameMatch[1].toLowerCase().startsWith("snake") ? "snake" : gameMatch[1].toLowerCase(); queueStreamCommand(GAME_COMMAND_FILE, mode, "Game mode !game " + mode, authorName || authorId); }
   const trimmed = message.trim();
+  const detectiveAnswer = trimmed.match(/^!answer\\s+(.{1,60})$/i);
+  const detectiveCommand = trimmed.match(/^!(clue|detective|nextcase)$/i);
+  if (detectiveAnswer || detectiveCommand) {
+    const command = detectiveAnswer ? "answer" : detectiveCommand[1].toLowerCase();
+    const action = { id: authorId, name: authorName || authorId, avatar: avatar || "", command, answer: detectiveAnswer ? detectiveAnswer[1].trim() : "", isModerator: Boolean(isModerator) };
+    commandWriteQueue = commandWriteQueue.then(async () => {
+      await appendFile("detective_actions.jsonl", JSON.stringify(action) + "\\n", "utf8");
+    }).catch(error => console.error("Could not queue Mystery Detective action:", error.message));
+  }
   const snakeMatch = trimmed.match(/^!(join|leave|start|roll|players|restart)$/i);
   const snakeAction = snakeMatch ? snakeMatch[1].toLowerCase() : null;
   if (snakeAction) {
