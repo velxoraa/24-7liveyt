@@ -981,7 +981,7 @@
         : `<div class="empty-leader">BE THE FIRST WORD HUNTER!</div>`;
     }
 
-    let ludoMode=false,ludoPlayers={},ludoOrder=[],ludoTurn=0,ludoDice=0,ludoPending=false,ludoStarted=false,ludoFinished=false,ludoMessage="Type !ludo join to enter the game.";
+    let ludoMode=false,ludoPlayers={},ludoOrder=[],ludoTurn=0,ludoDice=0,ludoPending=false,ludoStarted=false,ludoHasRolled=false,ludoFinished=false,ludoMessage="Type !ludo join to enter the game.";
     const ludoColors=[{name:"RED",hex:"#f05252",avatar:"🦊",start:0},{name:"BLUE",hex:"#45a6ff",avatar:"🐼",start:13},{name:"YELLOW",hex:"#f4c542",avatar:"🦁",start:26},{name:"GREEN",hex:"#42d392",avatar:"🐸",start:39}];
     const ludoEsc=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const ludoTrack=(()=>{const a=[];for(let x=0;x<14;x++)a.push([x,0]);for(let y=1;y<14;y++)a.push([13,y]);for(let x=12;x>=0;x--)a.push([x,13]);for(let y=12;y>=1;y--)a.push([0,y]);return a;})();
