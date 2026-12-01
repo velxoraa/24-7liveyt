@@ -649,6 +649,17 @@
       font-weight: 800;
     }
 
+    /* Fit the 1280x720 game cabinet inside the live 854x480 renderer viewport. */
+    @media screen and (max-width: 900px) and (max-height: 500px) {
+      #cabinet {
+        left: 22px;
+        top: 14px;
+        bottom: auto;
+        transform: scale(0.66);
+        transform-origin: top left;
+      }
+    }
+
     #emojiGame{display:none;position:absolute;inset:0;z-index:10;align-items:center;justify-content:center;padding:34px;background:radial-gradient(ellipse at center,rgba(25,15,55,.96),rgba(8,4,20,.98));}
     .emoji-card{width:850px;max-width:100%;text-align:center;padding:38px 44px;border:2px solid rgba(24,247,232,.55);border-radius:28px;background:linear-gradient(145deg,rgba(35,18,72,.98),rgba(12,6,30,.98));box-shadow:0 0 40px rgba(24,247,232,.14),inset 0 1px 0 rgba(255,255,255,.14);}
     .emoji-title{font:900 34px 'Outfit',sans-serif;letter-spacing:3px;color:#ffe78a;text-shadow:0 3px 12px #000;margin-bottom:12px;}
