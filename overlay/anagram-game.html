@@ -658,7 +658,16 @@
     #emojiStatus{min-height:44px;font:800 22px 'Outfit',sans-serif;color:#fff;margin:16px 0;}
     #emojiHelp{font:700 15px 'JetBrains Mono',monospace;color:rgba(244,228,255,.8);letter-spacing:1px;}
     #emojiScore{font:800 16px 'JetBrains Mono',monospace;color:#ffe78a;margin-top:18px;}
-  </style>
+  
+    #viewer-interaction{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(ellipse at center,rgba(4,8,20,.42),transparent 65%)}
+    #viewer-interaction .vi-card{display:flex;align-items:center;gap:30px;padding:24px 34px;border:2px solid rgba(255,255,255,.35);border-radius:26px;background:linear-gradient(135deg,rgba(12,20,42,.97),rgba(42,20,68,.97));box-shadow:0 20px 70px #000a,0 0 35px #9b7cff55;animation:viPop .35s cubic-bezier(.2,1.4,.4,1)}
+    .vi-person{width:125px;display:flex;flex-direction:column;align-items:center;gap:10px;color:white;font:800 18px 'Outfit',sans-serif;text-shadow:0 2px 8px #000}
+    .vi-avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 8px 24px #0009;background:#334155}
+    #vi-effect{font-size:72px;filter:drop-shadow(0 5px 10px #0009);animation:viBounce .65s infinite alternate}
+    #vi-caption{position:absolute;top:calc(50% + 115px);padding:12px 24px;border-radius:999px;background:#080d1eef;border:1px solid #ffffff55;color:white;font:900 25px 'Outfit',sans-serif;text-shadow:0 2px 5px #000}
+    @keyframes viPop{from{opacity:0;transform:scale(.55) translateY(35px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    @keyframes viBounce{from{transform:translateY(-8px) rotate(-9deg)}to{transform:translateY(8px) rotate(9deg)}}
+\n  </style>
 </head>
 <body>
   <div id="cabinet">
@@ -1148,7 +1157,24 @@
       }
       return {ok:false,reason:"unknown_command"};
     };
-    function setGameMode(mode){
+
+    const viewerInteractionMeta={slap:["💥","slapped"],love:["💖","sent love to"],hate:["😤","is playfully mad at"],miss:["🥺","misses"],hug:["🤗","hugged"],kiss:["😘","sent a kiss to"],dance:["🪩","danced with"],punch:["👊","playfully punched"],bonk:["🔨","bonked"],laugh:["😂","laughed with"],cry:["😭","cried with"],highfive:["🙌","high-fived"]};
+    let viewerInteractionTimer=null;
+    window.showViewerInteraction=action=>{
+      if(!action||!action.from||!action.to)return {ok:false};
+      const meta=viewerInteractionMeta[action.command];if(!meta)return {ok:false};
+      const root=document.getElementById("viewer-interaction");
+      const setAvatar=(id,url)=>{const el=document.getElementById(id);el.onerror=()=>{el.style.visibility="hidden";};el.style.visibility=url?"visible":"hidden";el.src=url||"";};
+      setAvatar("vi-from-avatar",action.from.avatar);setAvatar("vi-to-avatar",action.to.avatar);
+      document.getElementById("vi-from-name").textContent=String(action.from.name||"Viewer").slice(0,24);
+      document.getElementById("vi-to-name").textContent=String(action.to.name||"Viewer").slice(0,24);
+      document.getElementById("vi-effect").textContent=meta[0];
+      document.getElementById("vi-caption").textContent=String(action.from.name||"Viewer")+" "+meta[1]+" "+String(action.to.name||"Viewer");
+      root.style.display="flex";const card=root.querySelector(".vi-card");card.style.animation="none";void card.offsetWidth;card.style.animation="viPop .35s cubic-bezier(.2,1.4,.4,1)";
+      clearTimeout(viewerInteractionTimer);viewerInteractionTimer=setTimeout(()=>{root.style.display="none";},3200);
+      return {ok:true};
+    };
+\n    function setGameMode(mode){
       snakeMode=mode==="snake";
       const detectiveMode=mode==="detective";
       const visible=mode!=="off";
