@@ -26,7 +26,7 @@ SONG_COMMAND_FILE = ROOT / "song_command.txt"
 YT_STREAM_KEY = os.environ.get("YT_STREAM_KEY", "").strip()
 RTMP_URL = os.environ.get("YOUTUBE_RTMP_URL", "rtmp://a.rtmp.youtube.com/live2").rstrip("/")
 REPEATS = max(20, int(os.environ.get("PLAYLIST_ROUNDS", "250")))
-WIDTH, HEIGHT, FPS = 854, 480, 20
+WIDTH, HEIGHT, FPS = 854, 480, 15
 FRAME_BYTES = WIDTH * HEIGHT * 3
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -191,7 +191,7 @@ def main() -> int:
         "-map", "0:v:0", "-map", "1:a:0",
         "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-bf", "0",
         "-b:v", "1500k", "-maxrate", "1500k", "-bufsize", "3000k",
-        "-g", "40", "-r", str(FPS),
+        "-g", "30", "-r", str(FPS),
         "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
         "-flvflags", "no_duration_filesize", "-flush_packets", "1",
         "-f", "flv", destination,
