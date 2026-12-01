@@ -1175,7 +1175,8 @@
       clearTimeout(viewerInteractionTimer);viewerInteractionTimer=setTimeout(()=>{root.style.display="none";},3200);
       return {ok:true};
     };
-\n    function setGameMode(mode){
+
+    function setGameMode(mode){
       snakeMode=mode==="snake";
       const detectiveMode=mode==="detective";
       const visible=mode!=="off";
