@@ -8,7 +8,7 @@ const OUTPUT_FPS=20, OVERLAY_FPS=5, DUPLICATE_FRAMES=OUTPUT_FPS/OVERLAY_FPS;
 const QUEUE="word_messages.jsonl";
 const GAME_COMMAND="game_command.txt";
 let browser,page,queueBusy=false,scoreSyncQueue=Promise.resolve(),currentGameMode="anagram";
-const ANALYTICS_BASE_URL=(process.env.ANALYTICS_URL||process.env.ANAGRAM_API_URL||"").replace(/\\/+$/,"").replace(/\\/api\\/(anagram|games)$/i,"");
+const ANALYTICS_BASE_URL=(process.env.ANALYTICS_URL||process.env.ANAGRAM_API_URL||"").replace(/\/+$/,"").replace(/\/api\/(anagram|games)$/i,"");
 const INGEST_TOKEN=process.env.ANALYTICS_INGEST_TOKEN||process.env.INGEST_TOKEN||"";
 let scoreApiWarningShown=false;
 async function postAnagramScore(event, result){
