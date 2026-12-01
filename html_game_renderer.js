@@ -8,16 +8,16 @@ const OUTPUT_FPS=20, OVERLAY_FPS=5, DUPLICATE_FRAMES=OUTPUT_FPS/OVERLAY_FPS;
 const QUEUE="word_messages.jsonl";
 const GAME_COMMAND="game_command.txt";
 let browser,page,queueBusy=false,scoreSyncQueue=Promise.resolve(),currentGameMode="anagram";
-const ANAGRAM_API_URL=process.env.ANAGRAM_API_URL||"";
-const INGEST_TOKEN=process.env.INGEST_TOKEN||"";
+const ANALYTICS_BASE_URL=(process.env.ANALYTICS_URL||process.env.ANAGRAM_API_URL||"").replace(/\\/+$/,"").replace(/\\/api\\/(anagram|games)$/i,"");
+const INGEST_TOKEN=process.env.ANALYTICS_INGEST_TOKEN||process.env.INGEST_TOKEN||"";
 let scoreApiWarningShown=false;
 async function postAnagramScore(event, result){
- if(!ANAGRAM_API_URL||!INGEST_TOKEN){if(!scoreApiWarningShown){console.error("ANAGRAM SCORE SYNC DISABLED: set ANAGRAM_API_URL and GitHub secret INGEST_TOKEN.");scoreApiWarningShown=true;}return;}
+ if(!ANALYTICS_BASE_URL||!INGEST_TOKEN){if(!scoreApiWarningShown){console.error("GAME SCORE SYNC DISABLED: set ANALYTICS_URL and GitHub secret ANALYTICS_INGEST_TOKEN.");scoreApiWarningShown=true;}return;}
  const score={author_id:event.id,author:String(event.name||event.id).slice(0,80),points:result.total_points,ms:result.ms,word:result.word,event_id:`round${result.round}-${event.id}-${result.word}`};
- const payload={mode:"set",scores:[score]};
+ const payload={game:"anagram",mode:"set",scores:[score]};
  for(let attempt=1;attempt<=3;attempt++){
   try{
-   const response=await fetch(ANAGRAM_API_URL,{method:"POST",headers:{"Authorization":`Bearer ${INGEST_TOKEN}`,"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(8000)});
+   const response=await fetch(ANALYTICS_BASE_URL+"/api/games",{method:"POST",headers:{"Authorization":`Bearer ${INGEST_TOKEN}`,"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(8000)});
    if(!response.ok){const detail=(await response.text()).slice(0,300);throw new Error(`HTTP ${response.status}: ${detail}`);}
    console.error(`ANAGRAM SCORE SYNCED ${score.author} ${score.word} total=${score.points}`);return;
   }catch(error){if(attempt===3){console.error("ANAGRAM SCORE SYNC FAILED",score.event_id,error.message);return;}await new Promise(resolve=>setTimeout(resolve,attempt*1000));}
