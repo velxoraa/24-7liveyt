@@ -60,6 +60,13 @@ async function consumeGameCommand(){
   console.error("GAME_MODE "+command.toUpperCase()+" "+JSON.stringify(result));
  }
 }
+async function consumeViewerActions(){
+ const file="viewer_actions.jsonl";if(!existsSync(file))return;
+ const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
+ let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\r?\n/).filter(Boolean)}catch{}
+ for(const line of lines){try{const action=JSON.parse(line);await page.evaluate(a=>window.showViewerInteraction(a),action);console.error("VIEWER_INTERACTION "+action.command+" "+action.from.name+" -> "+action.to.name);}catch(err){console.error("Viewer interaction error",err.message)}}
+ await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
+}
 async function main(){
  browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
  page=await browser.newPage({viewport:{width:WIDTH,height:HEIGHT},deviceScaleFactor:1});
@@ -70,6 +77,7 @@ async function main(){
   await consumeGameCommand();
   await consumeSnakeActions();
   await consumeDetectiveActions();
+  await consumeViewerActions();
   await consume();
   // Capture on a fixed 200ms cadence (5 overlay FPS). Repeat each image
   // six times to feed the 30 FPS compositor without bursty frame batches.
