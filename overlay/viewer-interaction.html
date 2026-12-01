@@ -1,37 +1,100 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent}
-#interaction{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;font-family:Arial,sans-serif;background:radial-gradient(ellipse at center,rgba(4,8,20,.28),transparent 68%)}
-.card{display:flex;align-items:center;justify-content:center;gap:24px;max-width:92vw;padding:18px 26px;border:2px solid #ffffff66;border-radius:24px;background:linear-gradient(135deg,#0c142af7,#2a1444f7);box-shadow:0 16px 55px #0009,0 0 28px #9b7cff55;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
-.person{width:112px;display:flex;flex-direction:column;align-items:center;gap:8px;color:white;font-size:16px;font-weight:800;text-shadow:0 2px 8px #000;text-align:center;overflow:hidden}
-.avatar{width:82px;height:82px;border-radius:50%;object-fit:cover;border:4px solid white;box-shadow:0 6px 20px #0008;background:#334155}
-.name{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#effect{font-size:64px;filter:drop-shadow(0 5px 10px #0009);animation:bounce .45s infinite alternate}
-#caption{position:absolute;top:calc(50% + 104px);max-width:90vw;padding:10px 20px;border-radius:999px;background:#080d1eef;border:1px solid #ffffff55;color:white;font-size:20px;font-weight:900;text-align:center;text-shadow:0 2px 5px #000}
-@keyframes pop{from{opacity:0;transform:scale(.55) translateY(28px)}to{opacity:1;transform:scale(1) translateY(0)}}
-@keyframes bounce{from{transform:translateY(-7px) rotate(-8deg)}to{transform:translateY(7px) rotate(8deg)}}
-@media(max-width:600px){.card{gap:10px;padding:12px 14px}.person{width:92px;font-size:13px}.avatar{width:68px;height:68px}#effect{font-size:48px}#caption{font-size:16px;top:calc(50% + 90px)}}
-</style></head><body>
-<div id="interaction" aria-hidden="true"><div class="card">
-<div class="person"><img id="from-avatar" class="avatar" alt=""><span id="from-name" class="name"></span></div>
-<div id="effect">✨</div>
-<div class="person"><img id="to-avatar" class="avatar" alt=""><span id="to-name" class="name"></span></div>
-</div><div id="caption"></div></div>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--p:#a855f7;--s:#ec4899;--glow:rgba(168,85,247,.5);--soft:rgba(168,85,247,.2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Inter,sans-serif}
+#interaction{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:99999;pointer-events:none;background:radial-gradient(ellipse at center,rgba(3,7,18,.24),transparent 68%)}
+#fx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:99998;pointer-events:none}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:17px;transform:scale(.94);opacity:0}
+.stage.entering{animation:stageIn .42s cubic-bezier(.18,1.3,.35,1) forwards}
+.stage.exiting{animation:stageOut .38s ease-in forwards}
+.card{position:relative;display:flex;align-items:center;justify-content:center;gap:24px;padding:19px 30px;border:1px solid rgba(255,255,255,.42);border-radius:27px;background:linear-gradient(135deg,rgba(9,13,29,.96),rgba(25,20,48,.94));box-shadow:0 18px 65px #0009,0 0 34px var(--glow),inset 0 1px #ffffff22;overflow:visible}
+.card:before{content:"";position:absolute;inset:-2px;border-radius:29px;padding:2px;background:linear-gradient(110deg,var(--p),#fff,var(--s));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.8}
+.person{position:relative;z-index:2;width:116px;display:flex;flex-direction:column;align-items:center;gap:9px;color:white;font-size:15px;font-weight:900;text-shadow:0 2px 8px #000;text-align:center}
+.avatar-shell{position:relative;width:84px;height:84px;border-radius:50%;padding:4px;background:linear-gradient(135deg,var(--p),#fff,var(--s));box-shadow:0 0 22px var(--glow)}
+.avatar-fallback,.avatar{position:absolute;inset:4px;width:76px;height:76px;border-radius:50%;object-fit:cover}
+.avatar-fallback{display:grid;place-items:center;background:linear-gradient(135deg,#334155,#111827);color:#fff;font-size:23px;font-weight:900}
+.avatar{z-index:1;border:2px solid #fff;background:#1e293b}
+.role{position:absolute;right:-8px;bottom:-4px;padding:4px 8px;border-radius:99px;background:var(--p);border:2px solid #101426;color:white;font-size:9px;font-weight:900;letter-spacing:1px}
+.name{max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub{position:relative;width:130px;height:98px;display:flex;align-items:center;justify-content:center}
+.beam{position:absolute;width:150px;height:75px;overflow:visible}
+.beam path{fill:none;stroke:url(#beamGrad);stroke-width:3;stroke-linecap:round}
+.beam .pulse{stroke-dasharray:12 16;animation:beam 1s linear infinite}
+.orb{position:relative;z-index:2;width:72px;height:72px;display:grid;place-items:center;border-radius:50%;border:2px solid #ffffffaa;background:radial-gradient(circle at 35% 25%,#fff,var(--p) 35%,#15142c 78%);box-shadow:0 0 24px var(--glow),inset 0 0 16px #fff7}
+#effect{font-size:37px;filter:drop-shadow(0 3px 5px #0008);animation:float .55s ease-in-out infinite alternate}
+#caption{padding:10px 20px;border:1px solid #ffffff55;border-radius:999px;background:rgba(7,10,23,.94);box-shadow:0 8px 28px #0008;color:white;font-size:17px;font-weight:900;text-align:center;text-shadow:0 2px 5px #000}
+.highlight-name{color:#fff}.highlight-verb{color:var(--s);padding:0 5px}
+.shockwave{position:absolute;width:260px;height:150px;border:3px solid var(--p);border-radius:50%;opacity:0;pointer-events:none}
+.stage.entering .shockwave{animation:shock .65s ease-out .12s}
+.slap-stage{display:none;position:absolute;z-index:10;left:50%;top:50%;width:125px;height:105px;transform:translate(-50%,-50%);pointer-events:none}
+.stage.slap-mode .slap-stage{display:block}
+.slap-hand{position:absolute;font-size:68px;left:27px;top:2px;filter:drop-shadow(0 5px 5px #0009);transform:rotate(-30deg)}
+.stage.slap-mode.entering .slap-hand{animation:handHit .55s cubic-bezier(.2,.8,.2,1) .08s both}
+.slap-burst{position:absolute;left:35px;top:0;font-size:50px;opacity:0}
+.stage.slap-mode.entering .slap-burst{animation:burst .6s ease-out .35s both}
+@keyframes stageIn{0%{opacity:0;transform:scale(.55) translateY(25px)}70%{opacity:1;transform:scale(1.04) translateY(-2px)}100%{opacity:1;transform:scale(1)}}
+@keyframes stageOut{to{opacity:0;transform:scale(.88) translateY(-12px)}}
+@keyframes beam{to{stroke-dashoffset:-56}}
+@keyframes float{to{transform:translateY(-7px) rotate(8deg)}}
+@keyframes shock{0%{opacity:.85;transform:scale(.35)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes handHit{0%{opacity:0;transform:translate(65px,-35px) rotate(-65deg) scale(.55)}65%{opacity:1;transform:translate(-4px,3px) rotate(12deg) scale(1.12)}100%{opacity:0;transform:translate(-12px,8px) rotate(22deg) scale(.9)}}
+@keyframes burst{0%{opacity:0;transform:scale(.2) rotate(-25deg)}35%{opacity:1;transform:scale(1.25) rotate(12deg)}100%{opacity:0;transform:scale(1.8) rotate(30deg)}}
+@media(max-width:600px){.card{gap:10px;padding:12px 13px;border-radius:20px}.person{width:90px;font-size:12px}.avatar-shell{width:68px;height:68px}.avatar-fallback,.avatar{width:60px;height:60px}.hub{width:76px;height:76px}.orb{width:57px;height:57px}#effect{font-size:29px}.beam{width:104px}.name{max-width:90px}#caption{font-size:13px;padding:8px 13px}}
+</style>
+</head>
+<body>
+<canvas id="fx-canvas"></canvas>
+<div id="interaction" aria-hidden="true">
+ <div class="stage" id="stage-wrapper">
+  <div class="shockwave"></div>
+  <div class="card">
+   <div class="person"><div class="avatar-shell"><div id="from-fallback" class="avatar-fallback">V</div><img id="from-avatar" class="avatar" alt=""><span class="role">FROM</span></div><span id="from-name" class="name"></span></div>
+   <div class="hub">
+    <svg class="beam" viewBox="0 0 160 80"><defs><linearGradient id="beamGrad"><stop offset="0%" stop-color="var(--p)"/><stop offset="50%" stop-color="#fff"/><stop offset="100%" stop-color="var(--s)"/></linearGradient></defs><path d="M10 40 Q80 8 150 40"/><path class="pulse" d="M10 40 Q80 8 150 40"/></svg>
+    <div class="orb"><div id="effect">💖</div></div>
+    <div class="slap-stage"><div class="slap-hand">🖐️</div><div class="slap-burst">💥</div></div>
+   </div>
+   <div class="person"><div class="avatar-shell"><div id="to-fallback" class="avatar-fallback">V</div><img id="to-avatar" class="avatar" alt=""><span class="role">TO</span></div><span id="to-name" class="name"></span></div>
+  </div>
+  <div id="caption"></div>
+ </div>
+</div>
 <script>
-const actions={slap:["💫","playfully bonked"],love:["💖","sent love to"],hate:["😤","is playfully annoyed with"],miss:["🥺","misses"],hug:["🤗","sent a friendly hug to"],kiss:["💌","sent a friendly greeting to"],dance:["🪩","danced with"],punch:["✨","played a cartoon game with"],bonk:["⭐","bonked"],laugh:["😂","laughed with"],cry:["🥲","is being dramatic with"],highfive:["🙌","high-fived"]};
-let hideTimer=null;
-window.showViewerInteraction=action=>{
-if(!action?.from||!action?.to||!actions[action.command])return {ok:false,reason:"invalid_action"};
-const [emoji,verb]=actions[action.command];
-const set=(id,url)=>{const el=document.getElementById(id);el.onerror=()=>{el.style.visibility="hidden"};el.style.visibility=url?"visible":"hidden";el.src=url||""};
-set("from-avatar",action.from.avatar);set("to-avatar",action.to.avatar);
-document.getElementById("from-name").textContent=String(action.from.name||"Viewer").slice(0,22);
-document.getElementById("to-name").textContent=String(action.to.name||"Viewer").slice(0,22);
-document.getElementById("effect").textContent=emoji;
-document.getElementById("caption").textContent=String(action.from.name||"Viewer")+" "+verb+" "+String(action.to.name||"Viewer");
-const root=document.getElementById("interaction");root.style.display="flex";
-const card=root.querySelector(".card");card.style.animation="none";void card.offsetWidth;card.style.animation="pop .35s cubic-bezier(.2,1.4,.4,1)";
-clearTimeout(hideTimer);hideTimer=setTimeout(()=>root.style.display="none",3200);
-return {ok:true};
+const actions={
+slap:["💫","playfully bonked",{p:"#06b6d4",s:"#f59e0b",g:"rgba(6,182,212,.5)",shape:"spark"}],
+love:["💖","sent love to",{p:"#f43f5e",s:"#fbbf24",g:"rgba(244,63,94,.5)",shape:"heart"}],
+hate:["😤","is playfully annoyed with",{p:"#ef4444",s:"#f97316",g:"rgba(239,68,68,.5)",shape:"spark"}],
+miss:["🥺","misses",{p:"#8b5cf6",s:"#38bdf8",g:"rgba(139,92,246,.5)",shape:"orb"}],
+hug:["🤗","sent a friendly hug to",{p:"#fb7185",s:"#fcd34d",g:"rgba(251,113,133,.5)",shape:"heart"}],
+kiss:["💌","sent a friendly greeting to",{p:"#ec4899",s:"#f472b6",g:"rgba(236,72,153,.5)",shape:"heart"}],
+dance:["🪩","danced with",{p:"#a855f7",s:"#22d3ee",g:"rgba(168,85,247,.5)",shape:"confetti"}],
+punch:["✨","played a cartoon game with",{p:"#38bdf8",s:"#facc15",g:"rgba(56,189,248,.5)",shape:"spark"}],
+bonk:["⭐","bonked",{p:"#f59e0b",s:"#22d3ee",g:"rgba(245,158,11,.5)",shape:"star"}],
+laugh:["😂","laughed with",{p:"#eab308",s:"#10b981",g:"rgba(234,179,8,.5)",shape:"confetti"}],
+cry:["🥲","is being dramatic with",{p:"#6366f1",s:"#38bdf8",g:"rgba(99,102,241,.5)",shape:"orb"}],
+highfive:["🙌","high-fived",{p:"#10b981",s:"#fbbf24",g:"rgba(16,185,129,.5)",shape:"star"}]
 };
-</script></body></html>
+const canvas=document.getElementById("fx-canvas"),ctx=canvas.getContext("2d");let particles=[],animFrame=null,hideTimer=null,exitTimer=null;
+function resizeCanvas(){canvas.width=innerWidth;canvas.height=innerHeight}addEventListener("resize",resizeCanvas);resizeCanvas();
+function burst(theme,isSlap){const cx=canvas.width/2,cy=canvas.height/2-10;const colors=[theme.p,theme.s,"#fff"];for(let i=0;i<(isSlap?34:24);i++){const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*5;particles.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.5,life:1,size:2+Math.random()*5,color:colors[i%colors.length],shape:theme.shape,rot:Math.random()*6,vr:(Math.random()-.5)*.2})}if(!animFrame)drawParticles()}
+function drawParticles(){ctx.clearRect(0,0,canvas.width,canvas.height);particles=particles.filter(p=>p.life>.03);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.07;p.life-=.025;p.rot+=p.vr;ctx.save();ctx.globalAlpha=p.life;ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;if(p.shape==="confetti")ctx.fillRect(-p.size,-p.size/2,p.size*2,p.size);else if(p.shape==="star"||p.shape==="spark"){ctx.beginPath();ctx.moveTo(0,-p.size*1.3);ctx.lineTo(p.size*.4,-p.size*.4);ctx.lineTo(p.size*1.3,0);ctx.lineTo(p.size*.4,p.size*.4);ctx.lineTo(0,p.size*1.3);ctx.lineTo(-p.size*.4,p.size*.4);ctx.lineTo(-p.size*1.3,0);ctx.lineTo(-p.size*.4,-p.size*.4);ctx.closePath();ctx.fill()}else{ctx.beginPath();ctx.arc(0,0,p.size*.75,0,Math.PI*2);ctx.fill()}ctx.restore()}if(particles.length)animFrame=requestAnimationFrame(drawParticles);else{animFrame=null;ctx.clearRect(0,0,canvas.width,canvas.height)}}
+function initials(n){const a=String(n||"V").trim().split(/\s+/);return a.length>1?(a[0][0]+a[1][0]).toUpperCase():String(n||"V").slice(0,2).toUpperCase()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.showViewerInteraction=action=>{
+ if(!action?.from||!action?.to||!actions[action.command])return {ok:false,reason:"invalid_action"};
+ const [emoji,verb,theme]=actions[action.command];document.documentElement.style.setProperty("--p",theme.p);document.documentElement.style.setProperty("--s",theme.s);document.documentElement.style.setProperty("--glow",theme.g);
+ const from=String(action.from.name||"Viewer").slice(0,22),to=String(action.to.name||"Viewer").slice(0,22);
+ for(const [side,obj,name] of [["from",action.from,from],["to",action.to,to]]){const img=document.getElementById(side+"-avatar"),fb=document.getElementById(side+"-fallback");fb.textContent=initials(name);img.onerror=()=>img.style.display="none";if(obj.avatar){img.style.display="block";img.src=obj.avatar}else{img.style.display="none";img.removeAttribute("src")}}
+ document.getElementById("from-name").textContent=from;document.getElementById("to-name").textContent=to;document.getElementById("effect").textContent=emoji;
+ document.getElementById("caption").innerHTML='<span class="highlight-name">'+escapeHtml(from)+'</span><span class="highlight-verb"> '+escapeHtml(verb)+' </span><span class="highlight-name">'+escapeHtml(to)+'</span>';
+ const root=document.getElementById("interaction"),stage=document.getElementById("stage-wrapper"),isSlap=action.command==="slap";clearTimeout(hideTimer);clearTimeout(exitTimer);root.style.display="flex";stage.classList.remove("entering","exiting","slap-mode");void stage.offsetWidth;if(isSlap)stage.classList.add("slap-mode");stage.classList.add("entering");burst(theme,isSlap);
+ exitTimer=setTimeout(()=>{stage.classList.remove("entering");stage.classList.add("exiting")},2850);
+ hideTimer=setTimeout(()=>{root.style.display="none";stage.classList.remove("exiting","slap-mode")},3280);
+ return {ok:true};
+};
+</script>
+</body></html>
