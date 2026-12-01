@@ -303,6 +303,7 @@ async function main() {
   const shutdown = () => {
     if (stopping) return;
     stopping = true;
+    clearInterval(chatHeartbeat);
     console.log("Stopping YouTube chat reader...");
     try { liveChat?.stop(); } catch {}
     try { python?.stdin.end(); } catch {}
