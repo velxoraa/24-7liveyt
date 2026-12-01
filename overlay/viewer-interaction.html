@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent}
+#interaction{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;font-family:Arial,sans-serif;background:radial-gradient(ellipse at center,rgba(4,8,20,.28),transparent 68%)}
+.card{display:flex;align-items:center;justify-content:center;gap:24px;max-width:92vw;padding:18px 26px;border:2px solid #ffffff66;border-radius:24px;background:linear-gradient(135deg,#0c142af7,#2a1444f7);box-shadow:0 16px 55px #0009,0 0 28px #9b7cff55;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.person{width:112px;display:flex;flex-direction:column;align-items:center;gap:8px;color:white;font-size:16px;font-weight:800;text-shadow:0 2px 8px #000;text-align:center;overflow:hidden}
+.avatar{width:82px;height:82px;border-radius:50%;object-fit:cover;border:4px solid white;box-shadow:0 6px 20px #0008;background:#334155}
+.name{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#effect{font-size:64px;filter:drop-shadow(0 5px 10px #0009);animation:bounce .45s infinite alternate}
+#caption{position:absolute;top:calc(50% + 104px);max-width:90vw;padding:10px 20px;border-radius:999px;background:#080d1eef;border:1px solid #ffffff55;color:white;font-size:20px;font-weight:900;text-align:center;text-shadow:0 2px 5px #000}
+@keyframes pop{from{opacity:0;transform:scale(.55) translateY(28px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes bounce{from{transform:translateY(-7px) rotate(-8deg)}to{transform:translateY(7px) rotate(8deg)}}
+@media(max-width:600px){.card{gap:10px;padding:12px 14px}.person{width:92px;font-size:13px}.avatar{width:68px;height:68px}#effect{font-size:48px}#caption{font-size:16px;top:calc(50% + 90px)}}
+</style></head><body>
+<div id="interaction" aria-hidden="true"><div class="card">
+<div class="person"><img id="from-avatar" class="avatar" alt=""><span id="from-name" class="name"></span></div>
+<div id="effect">✨</div>
+<div class="person"><img id="to-avatar" class="avatar" alt=""><span id="to-name" class="name"></span></div>
+</div><div id="caption"></div></div>
+<script>
+const actions={slap:["💫","playfully bonked"],love:["💖","sent love to"],hate:["😤","is playfully annoyed with"],miss:["🥺","misses"],hug:["🤗","sent a friendly hug to"],kiss:["💌","sent a friendly greeting to"],dance:["🪩","danced with"],punch:["✨","played a cartoon game with"],bonk:["⭐","bonked"],laugh:["😂","laughed with"],cry:["🥲","is being dramatic with"],highfive:["🙌","high-fived"]};
+let hideTimer=null;
+window.showViewerInteraction=action=>{
+if(!action?.from||!action?.to||!actions[action.command])return {ok:false,reason:"invalid_action"};
+const [emoji,verb]=actions[action.command];
+const set=(id,url)=>{const el=document.getElementById(id);el.onerror=()=>{el.style.visibility="hidden"};el.style.visibility=url?"visible":"hidden";el.src=url||""};
+set("from-avatar",action.from.avatar);set("to-avatar",action.to.avatar);
+document.getElementById("from-name").textContent=String(action.from.name||"Viewer").slice(0,22);
+document.getElementById("to-name").textContent=String(action.to.name||"Viewer").slice(0,22);
+document.getElementById("effect").textContent=emoji;
+document.getElementById("caption").textContent=String(action.from.name||"Viewer")+" "+verb+" "+String(action.to.name||"Viewer");
+const root=document.getElementById("interaction");root.style.display="flex";
+const card=root.querySelector(".card");card.style.animation="none";void card.offsetWidth;card.style.animation="pop .35s cubic-bezier(.2,1.4,.4,1)";
+clearTimeout(hideTimer);hideTimer=setTimeout(()=>root.style.display="none",3200);
+return {ok:true};
+};
+</script></body></html>
