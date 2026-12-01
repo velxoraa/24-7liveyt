@@ -32,7 +32,7 @@ let liveChatId = null;
 let ownerChannelId = "";
 let sendQueue = Promise.resolve();
 let lastSendAt = 0;
-const recentChatUsers = new Map();
+const recentChatUsers = new Map(); // keyed by stable YouTube channel ID
 
 function avatarUrl(author) {
   const thumbs = author?.thumbnails || [];
@@ -108,19 +108,26 @@ function sendReply(message) {
 function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text: message }) {
   if (!authorId || !message) return;
   const safeName = String(authorName || authorId).slice(0, 40);
-  recentChatUsers.set(safeName.toLowerCase(), { id: authorId, name: safeName, avatar: avatar || "" });
+  const currentUser = { id: String(authorId), name: safeName, avatar: avatar || "" };
+  recentChatUsers.set(currentUser.id, currentUser);
   if (recentChatUsers.size > 500) recentChatUsers.delete(recentChatUsers.keys().next().value);
-  const interactionMatch = message.trim().match(/^!(slap|love|hate|miss|hug|kiss|dance|punch|bonk|laugh|cry|highfive)\s+@?(.{1,40})$/i);
+  const interactionMatch = message.trim().match(/^!(slap|love|hate|miss|hug|kiss|dance|punch|bonk|laugh|cry|highfive)\s+(.{1,60})$/i);
   if (interactionMatch) {
     const actionName = interactionMatch[1].toLowerCase();
-    const targetQuery = interactionMatch[2].trim().replace(/^@/, "").toLowerCase();
-    const target = recentChatUsers.get(targetQuery) || [...recentChatUsers.values()].find(u => u.name.toLowerCase() === targetQuery || u.name.toLowerCase().startsWith(targetQuery));
-    if (target && target.id !== authorId) {
-      const action = { command: actionName, from: { id: authorId, name: safeName, avatar: avatar || "" }, to: target };
+    const targetQuery = interactionMatch[2].trim().replace(/^@/, "");
+    const normalize = value => String(value || "").toLocaleLowerCase().replace(/^@/, "").replace(/[._-]+/g, " ").replace(/\s+/g, " ").trim();
+    const wanted = normalize(targetQuery);
+    const users = [...recentChatUsers.values()].filter(user => user.id !== currentUser.id);
+    const exact = users.filter(user => normalize(user.name) === wanted);
+    const partial = users.filter(user => normalize(user.name).startsWith(wanted));
+    const target = exact.length === 1 ? exact[0] : exact.length === 0 && partial.length === 1 ? partial[0] : null;
+    if (target) {
+      const action = { command: actionName, from: currentUser, to: { ...target } };
       commandWriteQueue = commandWriteQueue.then(() => appendFile("viewer_actions.jsonl", JSON.stringify(action) + "\n", "utf8"))
+        .then(() => console.log("VIEWER_ACTION_QUEUED " + actionName + " from=" + currentUser.name + " to=" + target.name))
         .catch(error => console.error("Could not queue viewer interaction:", error.message));
     } else {
-      console.log("Viewer interaction target not found or self-targeted: " + targetQuery);
+      console.log("VIEWER_ACTION_TARGET_NOT_RESOLVED command=" + actionName + " target=" + targetQuery + " candidates=" + users.length);
     }
   }
   const gameMatch = message.trim().match(/^!game\s+(off|anagram|snake|snakeladder|detective)$/i);
