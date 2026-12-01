@@ -234,20 +234,8 @@ async function main() {
 
   // Prefer the official authenticated Live Chat API when OAuth credentials are configured.
   await initializeYouTubeSender().catch(error => console.error("Authenticated chat setup failed; trying public fallback:", error.message));
-  if (youtubeApi && liveChatId) {
-    const shutdown = () => {
-      if (stopping) return;
-      stopping = true;
-      console.log("Stopping YouTube chat reader...");
-      try { python?.stdin.end(); } catch {}
-      try { python?.kill("SIGTERM"); } catch {}
-    };
-    process.on("SIGINT", shutdown);
-    process.on("SIGTERM", shutdown);
-    await pollAuthenticatedLiveChat();
-    return;
-  }
-
+  // Public InnerTube chat is the primary incoming reader. OAuth is optional
+  // and is used only for sending replies, so API polling failures cannot block chat.
   // Use the same public InnerTube flow that was present in run #10.
   // Do not call applyFilter(): youtubei.js 13.4.0 throws before initial chat info exists.
   const innertube = await Innertube.create();
@@ -259,30 +247,56 @@ async function main() {
   }
   console.log("Loaded video info and live-chat continuation using the public InnerTube session.");
 
-  liveChat.on("chat-update", action => {
-    try {
-      if (!action.is(YTNodes.AddChatItemAction)) return;
-      const item = action.as(YTNodes.AddChatItemAction).item;
-      if (!item || item.type !== "LiveChatTextMessage") return;
-
-      const author = item.author;
-      handleIncomingMessage({
-        authorId: author?.id || "",
-        authorName: author?.name?.toString?.() || "",
-        avatar: avatarUrl(author),
-        isModerator: Boolean(author?.is_moderator || author?.is_owner),
-        text: item.message?.toString?.() || ""
-      });
-    } catch (error) {
-      console.error("Chat event handling error:", error.message);
+  let chatUpdates = 0;
+  let lastChatMessageAt = Date.now();
+  const handleChatUpdate = payload => {
+    chatUpdates++;
+    const actions = Array.isArray(payload) ? payload
+      : Array.isArray(payload?.actions) ? payload.actions
+      : [payload];
+    for (const action of actions) {
+      try {
+        let item = null;
+        if (action?.is && typeof YTNodes.AddChatItemAction === "function" && action.is(YTNodes.AddChatItemAction)) {
+          item = action.as(YTNodes.AddChatItemAction).item;
+        }
+        // youtubei.js versions can wrap actions differently; accept the
+        // equivalent plain item shape as well.
+        if (!item) item = action?.item || action?.action?.item || null;
+        if (!item) continue;
+        const type = String(item.type || item.constructor?.type || "");
+        if (type && !/LiveChatTextMessage|LiveChatPaidMessage|LiveChatMembershipItem/.test(type)) continue;
+        const message = item.message?.toString?.() || item.message || item.text?.toString?.() || "";
+        const author = item.author || item.author_details || {};
+        const authorId = author.id || author.channel_id || "";
+        if (!authorId || !String(message).trim()) continue;
+        lastChatMessageAt = Date.now();
+        handleIncomingMessage({
+          authorId,
+          authorName: author.name?.toString?.() || author.display_name || "",
+          avatar: avatarUrl(author),
+          isModerator: Boolean(author.is_moderator || author.is_owner || author.is_chat_moderator),
+          text: String(message)
+        });
+      } catch (error) {
+        console.error("Chat event handling error:", error?.stack || error);
+      }
+    }
+  };
+  liveChat.on("chat-update", handleChatUpdate);
+  liveChat.on("error", error => console.error("YouTube live chat polling error:", error?.stack || error));
+  liveChat.on("end", () => {
+    if (!stopping) {
+      console.error("YouTube live chat ended unexpectedly; exiting so supervisor can reconnect.");
+      process.exit(1);
     }
   });
-
-  // Match the previously working chat-reader behavior: log polling errors
-  // without forcing the reader process to exit and repeatedly reconnect.
-  liveChat.on("error", error => console.error("YouTube live chat polling error:", error?.message || error));
   await liveChat.start();
-  console.log(`PUBLIC CHAT READER CONNECTED: forwarding messages to ${ANALYTICS_URL}/api/ingest.`);
+  console.log(`PUBLIC CHAT READER CONNECTED: video=${VIDEO_ID}, forwarding messages to ${ANALYTICS_URL}/api/ingest.`);
+  const chatHeartbeat = setInterval(() => {
+    const quietSeconds = Math.floor((Date.now() - lastChatMessageAt) / 1000);
+    console.log(`CHAT HEARTBEAT: update-events=${chatUpdates}, viewer-messages=${receivedMessages}, worker-accepted=${workerAccepted}, seconds-since-message=${quietSeconds}.`);
+  }, 30000);
 
   // OAuth sender was initialized above when credentials were available.
 
