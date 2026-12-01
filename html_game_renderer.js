@@ -6,7 +6,7 @@ const WIDTH=854,HEIGHT=480,OUT=process.stdout;
 const OUTPUT_FPS=15, OVERLAY_FPS=5, DUPLICATE_FRAMES=OUTPUT_FPS/OVERLAY_FPS;
 const QUEUE="word_messages.jsonl";
 const GAME_COMMAND="game_command.txt";
-let browser,page,queueBusy=false,scoreSyncQueue=Promise.resolve(),currentGameMode="anagram";
+let browser,page,interactionPage,queueBusy=false,scoreSyncQueue=Promise.resolve(),currentGameMode="anagram";
 const ANALYTICS_BASE_URL=(process.env.ANALYTICS_URL||process.env.ANAGRAM_API_URL||"").replace(/\/+$/,"").replace(/\/api\/(anagram|games)$/i,"");
 const INGEST_TOKEN=process.env.ANALYTICS_INGEST_TOKEN||process.env.INGEST_TOKEN||"";
 let scoreApiWarningShown=false;
@@ -63,13 +63,16 @@ async function consumeViewerActions(){
  const file="viewer_actions.jsonl";if(!existsSync(file))return;
  const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
  let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\r?\n/).filter(Boolean)}catch{}
- for(const line of lines){try{const action=JSON.parse(line);await page.evaluate(a=>window.showViewerInteraction(a),action);console.error("VIEWER_INTERACTION "+action.command+" "+action.from.name+" -> "+action.to.name);}catch(err){console.error("Viewer interaction error",err.message)}}
+ for(const line of lines){try{const action=JSON.parse(line);const result=await interactionPage.evaluate(a=>window.showViewerInteraction(a),action);if(!result?.ok)throw new Error("interaction overlay rejected action");console.error("VIEWER_INTERACTION "+action.command+" "+action.from.name+" -> "+action.to.name);}catch(err){console.error("Viewer interaction error",err.message)}}
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
 }
 async function main(){
  browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
  page=await browser.newPage({viewport:{width:WIDTH,height:HEIGHT},deviceScaleFactor:1});
  await page.goto("file://"+process.cwd()+"/overlay/anagram-game.html");
+ interactionPage=await browser.newPage({viewport:{width:WIDTH,height:HEIGHT},deviceScaleFactor:1});
+ await interactionPage.goto("file://"+process.cwd()+"/overlay/viewer-interaction.html");
+ console.error("VIEWER INTERACTION OVERLAY READY");
  console.error("HTML ANAGRAM RENDERER READY");
  let nextCapture=Date.now();
  while(true){
@@ -80,7 +83,8 @@ async function main(){
   await consume();
   // Capture on a fixed 200ms cadence (5 overlay FPS). Repeat each image
   // six times to feed the 30 FPS compositor without bursty frame batches.
-  const png=await page.screenshot({type:"png",omitBackground:true});
+  const [gamePng,interactionPng]=await Promise.all([page.screenshot({type:"png",omitBackground:true}),interactionPage.screenshot({type:"png",omitBackground:true})]);
+  const png=await sharp(gamePng).composite([{input:interactionPng,left:0,top:0}]).png().toBuffer();
   const raw=await sharp(png).ensureAlpha().raw().toBuffer();
   for(let i=0;i<DUPLICATE_FRAMES;i++){
    if(!OUT.write(raw))await new Promise(resolve=>OUT.once("drain",resolve));
