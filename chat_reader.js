@@ -110,14 +110,14 @@ function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text
   const safeName = String(authorName || authorId).slice(0, 40);
   recentChatUsers.set(safeName.toLowerCase(), { id: authorId, name: safeName, avatar: avatar || "" });
   if (recentChatUsers.size > 500) recentChatUsers.delete(recentChatUsers.keys().next().value);
-  const interactionMatch = message.trim().match(/^!(slap|love|hate|miss|hug|kiss|dance|punch|bonk|laugh|cry|highfive)\\s+@?(.{1,40})$/i);
+  const interactionMatch = message.trim().match(/^!(slap|love|hate|miss|hug|kiss|dance|punch|bonk|laugh|cry|highfive)\s+@?(.{1,40})$/i);
   if (interactionMatch) {
     const actionName = interactionMatch[1].toLowerCase();
     const targetQuery = interactionMatch[2].trim().replace(/^@/, "").toLowerCase();
     const target = recentChatUsers.get(targetQuery) || [...recentChatUsers.values()].find(u => u.name.toLowerCase() === targetQuery || u.name.toLowerCase().startsWith(targetQuery));
     if (target && target.id !== authorId) {
       const action = { command: actionName, from: { id: authorId, name: safeName, avatar: avatar || "" }, to: target };
-      commandWriteQueue = commandWriteQueue.then(() => appendFile("viewer_actions.jsonl", JSON.stringify(action) + "\\n", "utf8"))
+      commandWriteQueue = commandWriteQueue.then(() => appendFile("viewer_actions.jsonl", JSON.stringify(action) + "\n", "utf8"))
         .catch(error => console.error("Could not queue viewer interaction:", error.message));
     } else {
       console.log("Viewer interaction target not found or self-targeted: " + targetQuery);
