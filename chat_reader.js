@@ -1,6 +1,11 @@
 import { Innertube, YTNodes } from "youtubei.js";
 import { spawn } from "node:child_process";
 import { google } from "googleapis";
+import { Agent, setGlobalDispatcher } from "undici";
+
+// YouTube may return large response headers; Undici defaults to 16 KiB.
+// Raise the limit so public InnerTube chat startup does not fail on oversized headers.
+setGlobalDispatcher(new Agent({ maxHeaderSize: 64 * 1024 }));
 import { writeFile, rename, appendFile } from "node:fs/promises";
 
 const VIDEO_ID = process.env.YT_VIDEO_ID || "FhD_vXt8MEM";
@@ -245,8 +250,21 @@ async function main() {
   // and is used only for sending replies, so API polling failures cannot block chat.
   // Use the same public InnerTube flow that was present in run #10.
   // Do not call applyFilter(): youtubei.js 13.4.0 throws before initial chat info exists.
-  const innertube = await Innertube.create();
-  const info = await innertube.getInfo(VIDEO_ID);
+  let innertube;
+  let info;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      console.log('Initializing YouTube public chat session (attempt ' + attempt + '/4)...');
+      innertube = await Innertube.create();
+      info = await innertube.getInfo(VIDEO_ID);
+      break;
+    } catch (error) {
+      if (attempt === 4) throw error;
+      const delay = attempt * 5000;
+      console.error('YouTube session initialization failed: ' + (error?.cause?.code || error?.code || error.message) + '. Retrying in ' + (delay / 1000) + 's.');
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
   ownerChannelId = info.basic_info?.channel_id || ownerChannelId;
   liveChat = info.getLiveChat();
   if (!liveChat) {
