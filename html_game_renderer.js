@@ -6,10 +6,12 @@ const WIDTH=854,HEIGHT=480,OUT=process.stdout;
 const OUTPUT_FPS=15, OVERLAY_FPS=5, DUPLICATE_FRAMES=OUTPUT_FPS/OVERLAY_FPS;
 const QUEUE="word_messages.jsonl";
 const GAME_COMMAND="game_command.txt";
-let browser,page,interactionPage,queueBusy=false,scoreSyncQueue=Promise.resolve(),currentGameMode="anagram";
+let browser,page,interactionPage,communityPage,queueBusy=false,scoreSyncQueue=Promise.resolve(),currentGameMode="anagram";
 const ANALYTICS_BASE_URL=(process.env.ANALYTICS_URL||process.env.ANAGRAM_API_URL||"").replace(/\/+$/,"").replace(/\/api\/(anagram|games)$/i,"");
 const INGEST_TOKEN=process.env.ANALYTICS_INGEST_TOKEN||process.env.INGEST_TOKEN||"";
 let scoreApiWarningShown=false;
+const LEADERBOARD_URL=(process.env.ANALYTICS_URL||"https://kaxmok-analytics.kaxxmok.workers.dev").replace(/\/+$/,"")+"/api/leaderboard";
+let communityTimers=[];
 async function postAnagramScore(event, result){
  if(!ANALYTICS_BASE_URL||!INGEST_TOKEN){if(!scoreApiWarningShown){console.error("GAME SCORE SYNC DISABLED: set ANALYTICS_URL and GitHub secret ANALYTICS_INGEST_TOKEN.");scoreApiWarningShown=true;}return;}
  const score={author_id:event.id,author:String(event.name||event.id).slice(0,80),points:result.total_points,ms:result.ms,word:result.word,event_id:`round${result.round}-${event.id}-${result.word}`};
@@ -66,12 +68,27 @@ async function consumeViewerActions(){
  for(const line of lines){try{const action=JSON.parse(line);const result=await interactionPage.evaluate(a=>window.showViewerInteraction(a),action);if(!result?.ok)throw new Error("interaction overlay rejected action");console.error("VIEWER_INTERACTION "+action.command+" "+action.from.name+" -> "+action.to.name);}catch(err){console.error("Viewer interaction error",err.message)}}
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
 }
+async function refreshCommunityLeaderboard(){
+ try{
+  const response=await fetch(LEADERBOARD_URL,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  await communityPage.evaluate(payload=>window.updateAnalyticsOverlay(payload),data);
+  if(!refreshCommunityLeaderboard.logged){console.error("COMMUNITY ANALYTICS CONNECTED: "+LEADERBOARD_URL);refreshCommunityLeaderboard.logged=true;}
+ }catch(error){if(!refreshCommunityLeaderboard.warned){console.error("COMMUNITY ANALYTICS TEMPORARILY UNAVAILABLE:",error.message);refreshCommunityLeaderboard.warned=true;}}
+}
 async function main(){
  browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
  page=await browser.newPage({viewport:{width:WIDTH,height:HEIGHT},deviceScaleFactor:1});
  await page.goto("file://"+process.cwd()+"/overlay/anagram-game.html");
  interactionPage=await browser.newPage({viewport:{width:WIDTH,height:HEIGHT},deviceScaleFactor:1});
  await interactionPage.goto("file://"+process.cwd()+"/overlay/viewer-interaction.html");
+ communityPage=await browser.newPage({viewport:{width:WIDTH,height:HEIGHT},deviceScaleFactor:1});
+ await communityPage.goto("file://"+process.cwd()+"/overlay/community-analytics.html");
+ await refreshCommunityLeaderboard();
+ communityTimers.push(setInterval(refreshCommunityLeaderboard,30000));
+ communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showCommunitySpotlight()),65000));
+ communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showMysteryDrop()),150000));
  console.error("VIEWER INTERACTION OVERLAY READY");
  console.error("HTML ANAGRAM RENDERER READY");
  let nextCapture=Date.now();
@@ -83,8 +100,8 @@ async function main(){
   await consume();
   // Capture on a fixed 200ms cadence (5 overlay FPS). Repeat each image
   // six times to feed the 30 FPS compositor without bursty frame batches.
-  const [gamePng,interactionPng]=await Promise.all([page.screenshot({type:"png",omitBackground:true}),interactionPage.screenshot({type:"png",omitBackground:true})]);
-  const png=await sharp(gamePng).composite([{input:interactionPng,left:0,top:0}]).png().toBuffer();
+  const [gamePng,interactionPng,communityPng]=await Promise.all([page.screenshot({type:"png",omitBackground:true}),interactionPage.screenshot({type:"png",omitBackground:true}),communityPage.screenshot({type:"png",omitBackground:true})]);
+  const png=await sharp(gamePng).composite([{input:interactionPng,left:0,top:0},{input:communityPng,left:0,top:0}]).png().toBuffer();
   const raw=await sharp(png).ensureAlpha().raw().toBuffer();
   for(let i=0;i<DUPLICATE_FRAMES;i++){
    if(!OUT.write(raw))await new Promise(resolve=>OUT.once("drain",resolve));
@@ -97,4 +114,4 @@ async function main(){
 }
 main().catch(e=>{if(e?.code!=="EPIPE")console.error("HTML GAME RENDERER ERROR",e);process.exit(e?.code==="EPIPE"?0:1)});
 OUT.on("error",e=>{if(e?.code==="EPIPE")process.exit(0);console.error("Renderer output error",e);process.exit(1)});
-process.on("SIGTERM",async()=>{await browser?.close();process.exit(0)});
+process.on("SIGTERM",async()=>{for(const timer of communityTimers)clearInterval(timer);await browser?.close();process.exit(0)});
