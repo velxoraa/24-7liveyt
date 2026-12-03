@@ -81,6 +81,39 @@ jobs:
           node --version
           python --version
 
+      - name: Check Analytics Worker connection
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.request
+
+          base = os.environ.get("ANALYTICS_URL", "https://kaxmok-analytics.kaxxmok.workers.dev").rstrip("/")
+          for endpoint in ("/health", "/api/leaderboard"):
+              url = base + endpoint
+              try:
+                  with urllib.request.urlopen(url, timeout=15) as response:
+                      data = json.loads(response.read().decode("utf-8"))
+              except Exception as exc:
+                  print(f"ANALYTICS WORKER CHECK FAILED: {url}: {exc}")
+                  sys.exit(1)
+              if not isinstance(data, dict) or not data.get("ok"):
+                  print(f"ANALYTICS WORKER CHECK FAILED: {url}: unexpected response {data}")
+                  sys.exit(1)
+              if endpoint == "/health":
+                  print("ANALYTICS HEALTH:", json.dumps(data))
+                  if not data.get("kv_bound"):
+                      print("ERROR: Worker KV binding KAXMOK_ANALYTICS is missing.")
+                      sys.exit(1)
+                  if not data.get("ingest_token_set"):
+                      print("ERROR: Worker INGEST_TOKEN secret is missing.")
+                      sys.exit(1)
+              else:
+                  print("ANALYTICS LEADERBOARD API: reachable; viewer_count =", len(data.get("viewers", [])))
+          PY
+
       - name: Validate quiz overlay and chat command syntax
         shell: bash
         run: |
