@@ -68,6 +68,24 @@ async function consumeViewerActions(){
  for(const line of lines){try{const action=JSON.parse(line);const result=await interactionPage.evaluate(a=>window.showViewerInteraction(a),action);if(!result?.ok)throw new Error("interaction overlay rejected action");console.error("VIEWER_INTERACTION "+action.command+" "+action.from.name+" -> "+action.to.name);}catch(err){console.error("Viewer interaction error",err.message)}}
  await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
 }
+let lastPinnedSignature="__initial__";
+async function refreshPinnedMessage(){
+ try{
+  const raw=await readFile("pinned_message.json","utf8");
+  const pin=JSON.parse(raw);
+  const signature=pin&&pin.text?String(pin.at||"")+":"+String(pin.text)+":"+String(pin.author||""):"";
+  if(signature!==lastPinnedSignature){
+   lastPinnedSignature=signature;
+   await communityPage.evaluate(value=>window.updatePinnedMessage(value),pin);
+   if(pin?.text)console.error("PINNED MESSAGE DISPLAYED by "+String(pin.author||"Viewer"));
+   else console.error("PINNED MESSAGE CLEARED");
+  }
+ }catch(error){
+  if(error?.code==="ENOENT"){
+   if(lastPinnedSignature!==""){lastPinnedSignature="";await communityPage.evaluate(()=>window.updatePinnedMessage(null));}
+  }else if(!refreshPinnedMessage.warned){console.error("PINNED MESSAGE READ ERROR:",error.message);refreshPinnedMessage.warned=true;}
+ }
+}
 async function refreshCommunityLeaderboard(){
  try{
   const response=await fetch(LEADERBOARD_URL,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(10000)});
@@ -87,6 +105,8 @@ async function main(){
  await communityPage.goto("file://"+process.cwd()+"/overlay/community-analytics.html");
  await refreshCommunityLeaderboard();
  console.error("COMMUNITY ANALYTICS OVERLAY READY");
+ await refreshPinnedMessage();
+ communityTimers.push(setInterval(refreshPinnedMessage,1500));
  communityTimers.push(setInterval(refreshCommunityLeaderboard,30000));
  communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showCommunityLeaderboard()),180000));
  communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showCommunitySpotlight()),65000));
