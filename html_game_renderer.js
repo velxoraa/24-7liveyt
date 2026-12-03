@@ -88,7 +88,7 @@ async function main(){
  await refreshCommunityLeaderboard();
  console.error("COMMUNITY ANALYTICS OVERLAY READY");
  communityTimers.push(setInterval(refreshCommunityLeaderboard,30000));
- communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showPanel()),180000));
+ communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showCommunityLeaderboard()),180000));
  communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showCommunitySpotlight()),65000));
  communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showMysteryDrop()),150000));
  console.error("VIEWER INTERACTION OVERLAY READY");
