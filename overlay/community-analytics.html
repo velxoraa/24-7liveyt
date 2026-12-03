@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=854,height=480,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:854px;height:480px;overflow:hidden;background:transparent;font-family:Inter,Arial,sans-serif;color:#fff}
+#panel{position:absolute;top:24px;right:22px;width:268px;padding:15px 16px 13px;border:1px solid rgba(255,213,128,.32);border-radius:15px;background:linear-gradient(145deg,rgba(13,17,28,.94),rgba(23,25,39,.88));box-shadow:0 12px 35px rgba(0,0,0,.34);opacity:0;transform:translateX(18px);transition:opacity .35s ease,transform .35s ease}
+#panel.show{opacity:1;transform:translateX(0)}
+.kicker{font-size:9px;font-weight:800;letter-spacing:2.2px;color:#f3c875;text-transform:uppercase;margin-bottom:7px}
+.heading{font-size:19px;font-weight:900;letter-spacing:.2px;margin-bottom:12px}
+.player{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid rgba(255,255,255,.09)}
+.rank{width:22px;font-size:13px;font-weight:900;color:#f3c875}
+.name{flex:1;min-width:0;font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:10px;color:#b9c2d3;margin-top:2px}
+.score{font-size:11px;font-weight:800;color:#f5d995}
+#event{position:absolute;left:50%;top:50%;width:430px;min-height:125px;transform:translate(-50%,-42%) scale(.94);padding:21px 25px;text-align:center;border-radius:20px;border:1px solid rgba(255,213,128,.42);background:linear-gradient(135deg,rgba(12,16,27,.96),rgba(32,28,45,.94));box-shadow:0 18px 55px rgba(0,0,0,.48);opacity:0;transition:opacity .3s ease,transform .3s ease}
+#event.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#event .kicker{font-size:10px;margin-bottom:8px}
+#eventTitle{font-size:27px;line-height:1.12;font-weight:950;letter-spacing:.2px}
+#eventSub{font-size:13px;color:#d0d6e2;margin-top:9px}
+#eventReward{font-size:16px;font-weight:900;color:#f6d17e;margin-top:12px}
+.spark{position:absolute;font-size:19px;animation:float 1.6s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(4px) rotate(-8deg)}to{transform:translateY(-7px) rotate(9deg)}}
+#spark1{left:22px;top:18px}#spark2{right:24px;bottom:16px;animation-delay:.4s}
+</style>
+</head>
+<body>
+<section id="panel" aria-live="polite">
+ <div class="kicker">KAXMOK COMMUNITY</div>
+ <div class="heading">TOP VIEWERS</div>
+ <div id="rows"></div>
+</section>
+<section id="event" aria-live="polite">
+ <span class="spark" id="spark1">✦</span><span class="spark" id="spark2">✧</span>
+ <div class="kicker" id="eventKicker">PLAYER SPOTLIGHT</div>
+ <div id="eventTitle">Welcome</div>
+ <div id="eventSub"></div>
+ <div id="eventReward"></div>
+</section>
+<script>
+(() => {
+ const panel=document.getElementById("panel"),rows=document.getElementById("rows"),event=document.getElementById("event");
+ const title=document.getElementById("eventTitle"),sub=document.getElementById("eventSub"),reward=document.getElementById("eventReward"),kicker=document.getElementById("eventKicker");
+ let viewers=[],panelTimer=null,eventTimer=null,lastLevels=new Map(),lastSpotlight="",ready=false;
+ const safeName=v=>String(v||"Viewer").replace(/[<>]/g,"").slice(0,32);
+ const messages=v=>Number(v?.messages??v?.message_count??0)||0;
+ const levelFor=m=>Math.max(1,Math.floor(Math.sqrt(Math.max(0,m)/10))+1);
+ function showPanel(){
+  const top=[...viewers].sort((a,b)=>messages(b)-messages(a)).slice(0,3);
+  rows.innerHTML="";
+  top.forEach((v,i)=>{
+   const row=document.createElement("div");row.className="player";
+   const rank=document.createElement("div");rank.className="rank";rank.textContent=["01","02","03"][i];
+   const block=document.createElement("div");block.style.cssText="flex:1;min-width:0";
+   const name=document.createElement("div");name.className="name";name.textContent=safeName(v.name||v.author||v.author_id);
+   const meta=document.createElement("div");meta.className="meta";meta.textContent="LEVEL "+levelFor(messages(v));
+   const score=document.createElement("div");score.className="score";score.textContent=messages(v).toLocaleString()+" msgs";
+   block.append(name,meta);row.append(rank,block,score);rows.append(row);
+  });
+  panel.classList.add("show");
+  clearTimeout(panelTimer);panelTimer=setTimeout(()=>panel.classList.remove("show"),11000);
+ }
+ function showEvent(type,v,extra={}){
+  const name=safeName(v?.name||v?.author||v?.author_id);
+  const count=messages(v),level=levelFor(count);
+  if(type==="drop"){
+   const prizes=[["🪙","COIN BURST","A shower of bonus coins!"],["💎","GEM FIND","A rare gem appeared!"],["👑","RARE TITLE","Community legend unlocked!"],["🎭","FUNNY EFFECT","Chaos mode activated!"]];
+   const prize=prizes[Math.floor(Math.random()*prizes.length)];
+   kicker.textContent="MYSTERY DROP";
+   title.textContent=name+"!";
+   sub.textContent="A surprise has landed for this viewer";
+   reward.textContent=prize[0]+"  "+prize[1]+" — "+prize[2];
+  }else if(type==="level"){
+   kicker.textContent="LEVEL UP!";
+   title.textContent=name+" reached LEVEL "+level;
+   sub.textContent="Your community activity is growing";
+   reward.textContent="✦ KAXMOK PLAYER ✦";
+  }else{
+   kicker.textContent="PLAYER SPOTLIGHT";
+   title.textContent=name;
+   sub.textContent="LEVEL "+level+"  •  "+count.toLocaleString()+" chat messages";
+   const base=10*Math.pow(level-1,2),next=10*Math.pow(level,2),pct=Math.max(0,Math.min(100,((count-base)/Math.max(1,next-base))*100));
+   reward.textContent="LEVEL PROGRESS  "+Math.round(pct)+"%";
+  }
+  event.classList.add("show");clearTimeout(eventTimer);eventTimer=setTimeout(()=>event.classList.remove("show"),9000);
+ }
+ function update(data){
+  const incoming=Array.isArray(data?.viewers)?data.viewers:[];
+  viewers=incoming.filter(v=>v&&typeof v==="object"&&(v.name||v.author||v.author_id));
+  if(!viewers.length)return;
+  if(!ready){ready=true;setTimeout(showPanel,2500);return;}
+  for(const v of viewers){
+   const id=String(v.author_id||v.name||"");const now=levelFor(messages(v));const old=lastLevels.get(id);
+   if(old!==undefined&&now>old){showEvent("level",v);break;}
+  }
+  viewers.forEach(v=>lastLevels.set(String(v.author_id||v.name||""),levelFor(messages(v))));
+ }
+ window.updateAnalyticsOverlay=update;
+ window.showCommunitySpotlight=()=>{
+  if(!viewers.length)return;
+  let candidates=viewers.filter(v=>String(v.author_id||v.name)!==lastSpotlight);
+  if(!candidates.length)candidates=viewers;
+  const v=candidates[Math.floor(Math.random()*candidates.length)];
+  lastSpotlight=String(v.author_id||v.name||"");showEvent("spotlight",v);
+ };
+ window.showMysteryDrop=()=>{
+  if(!viewers.length)return;
+  const v=viewers[Math.floor(Math.random()*viewers.length)];showEvent("drop",v);
+ };
+})();
+</script>
+</body>
+</html>
