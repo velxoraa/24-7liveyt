@@ -15,6 +15,8 @@ const BG_COMMAND_FILE = "bg_command.txt";
 const GAME_COMMAND_FILE = "game_command.txt";
 const SONG_COMMAND_FILE = "song_command.txt";
 let commandWriteQueue = Promise.resolve();
+const PIN_FILE = "pinned_message.json";
+let activePinnedMessage = null;
 
 function queueStreamCommand(filename, value, label, author) {
   const tempPath = filename + "." + process.pid + ".tmp";
@@ -110,10 +112,42 @@ function sendReply(message) {
   return sendQueue;
 }
 
+function queuePinnedMessage(value, label) {
+  const tempPath = PIN_FILE + "." + process.pid + ".tmp";
+  commandWriteQueue = commandWriteQueue
+    .then(() => writeFile(tempPath, JSON.stringify(value) + "\\n", "utf8"))
+    .then(() => rename(tempPath, PIN_FILE))
+    .then(() => console.log(label))
+    .catch(error => console.error("Could not update pinned message:", error.message));
+}
+
 function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text: message }) {
   if (!authorId || !message) return;
   const safeName = String(authorName || authorId).slice(0, 40);
   const currentUser = { id: String(authorId), name: safeName, avatar: avatar || "" };
+  const trimmedMessage = String(message).trim();
+  const isPrivileged = Boolean(isModerator) || String(authorId) === ownerChannelId;
+  const pinMatch = trimmedMessage.match(/^!pin\\s+([\\s\\S]{1,180})$/i);
+  if (pinMatch) {
+    const pinText = pinMatch[1].trim().replace(/\\s+/g, " ");
+    if (pinText.length < 2 || /https?:\\/\\/|www\\./i.test(pinText)) {
+      console.log("PIN_REJECTED invalid or link-containing message from " + safeName);
+    } else if (activePinnedMessage && activePinnedMessage.author_id !== String(authorId) && !isPrivileged) {
+      console.log("PIN_REJECTED another viewer's message is already pinned; requester=" + safeName);
+    } else {
+      activePinnedMessage = { author_id: String(authorId), author: safeName, text: pinText.slice(0, 140), at: Date.now() };
+      queuePinnedMessage(activePinnedMessage, "CHAT_PIN_SET by " + safeName);
+    }
+  } else if (/^!unpin$/i.test(trimmedMessage)) {
+    if (!activePinnedMessage) {
+      console.log("PIN_EMPTY unpin requested by " + safeName);
+    } else if (activePinnedMessage.author_id === String(authorId) || isPrivileged) {
+      activePinnedMessage = null;
+      queuePinnedMessage(null, "CHAT_PIN_CLEARED by " + safeName);
+    } else {
+      console.log("UNPIN_REJECTED requester does not own the pinned message: " + safeName);
+    }
+  }
   recentChatUsers.set(currentUser.id, currentUser);
   if (recentChatUsers.size > 500) recentChatUsers.delete(recentChatUsers.keys().next().value);
   const interactionMatch = message.trim().match(/^!(slap|love|hate|miss|hug|kiss|dance|punch|bonk|laugh|cry|highfive)\s+(.{1,60})$/i);
