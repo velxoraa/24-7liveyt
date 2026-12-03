@@ -86,7 +86,9 @@ async function main(){
  communityPage=await browser.newPage({viewport:{width:WIDTH,height:HEIGHT},deviceScaleFactor:1});
  await communityPage.goto("file://"+process.cwd()+"/overlay/community-analytics.html");
  await refreshCommunityLeaderboard();
+ console.error("COMMUNITY ANALYTICS OVERLAY READY");
  communityTimers.push(setInterval(refreshCommunityLeaderboard,30000));
+ communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showPanel()),180000));
  communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showCommunitySpotlight()),65000));
  communityTimers.push(setInterval(()=>communityPage.evaluate(()=>window.showMysteryDrop()),150000));
  console.error("VIEWER INTERACTION OVERLAY READY");
