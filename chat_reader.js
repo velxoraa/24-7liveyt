@@ -115,7 +115,7 @@ function sendReply(message) {
 function queuePinnedMessage(value, label) {
   const tempPath = PIN_FILE + "." + process.pid + ".tmp";
   commandWriteQueue = commandWriteQueue
-    .then(() => writeFile(tempPath, JSON.stringify(value) + "\\n", "utf8"))
+    .then(() => writeFile(tempPath, JSON.stringify(value) + "\n", "utf8"))
     .then(() => rename(tempPath, PIN_FILE))
     .then(() => console.log(label))
     .catch(error => console.error("Could not update pinned message:", error.message));
@@ -127,10 +127,10 @@ function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text
   const currentUser = { id: String(authorId), name: safeName, avatar: avatar || "" };
   const trimmedMessage = String(message).trim();
   const isPrivileged = Boolean(isModerator) || String(authorId) === ownerChannelId;
-  const pinMatch = trimmedMessage.match(/^!pin\\s+([\\s\\S]{1,180})$/i);
+  const pinMatch = trimmedMessage.match(/^!pin\s+([\s\S]{1,180})$/i);
   if (pinMatch) {
-    const pinText = pinMatch[1].trim().replace(/\\s+/g, " ");
-    if (pinText.length < 2 || /https?:\\/\\/|www\\./i.test(pinText)) {
+    const pinText = pinMatch[1].trim().replace(/\s+/g, " ");
+    if (pinText.length < 2 || /https?:\/\/|www\./i.test(pinText)) {
       console.log("PIN_REJECTED invalid or link-containing message from " + safeName);
     } else if (activePinnedMessage && activePinnedMessage.author_id !== String(authorId) && !isPrivileged) {
       console.log("PIN_REJECTED another viewer's message is already pinned; requester=" + safeName);
@@ -201,7 +201,8 @@ function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text
       .catch(error => console.error("Could not record direct word answer:", error.message));
   }
   if (ownerChannelId && authorId === ownerChannelId) return;
-  const event = { author_id: authorId, author: authorName || authorId, avatar_url: avatar || "", is_moderator: Boolean(isModerator), text: message };
+  const isPinCommand = /^!pin\s+/i.test(trimmed) || /^!unpin$/i.test(trimmed);
+  const event = { author_id: authorId, author: authorName || authorId, avatar_url: avatar || "", is_moderator: Boolean(isModerator), text: isPinCommand ? "" : message };
   if (!python.stdin.write(JSON.stringify(event) + "\n")) console.warn("Analytics bridge is backpressured; Node is buffering chat events.");
   receivedMessages += 1;
   if (receivedMessages === 1 || receivedMessages % 10 === 0) console.log("Received " + receivedMessages + " viewer chat message(s); forwarding to Analytics Worker.");
@@ -234,6 +235,10 @@ function queueBackgroundChange(number, author) {
 
 async function main() {
   console.log(`Starting public YouTube chat reader for video ${VIDEO_ID}.`);
+  try {
+    const savedPin = JSON.parse(await readFile(PIN_FILE, "utf8"));
+    if (savedPin && typeof savedPin.text === "string" && savedPin.text.trim()) activePinnedMessage = savedPin;
+  } catch { /* no saved pin yet */ }
 
   if (!process.env.ANALYTICS_INGEST_TOKEN) {
     throw new Error("Missing ANALYTICS_INGEST_TOKEN GitHub Actions secret.");
