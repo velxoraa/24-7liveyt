@@ -96,6 +96,7 @@
   }
   viewers.forEach(v=>lastLevels.set(String(v.author_id||v.name||""),levelFor(messages(v))));
  }
+ window.showCommunityLeaderboard=showPanel;
  window.updateAnalyticsOverlay=update;
  window.showCommunitySpotlight=()=>{
   if(!viewers.length)return;
