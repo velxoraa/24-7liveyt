@@ -14,6 +14,12 @@
 .name{flex:1;min-width:0;font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{font-size:10px;color:#b9c2d3;margin-top:2px}
 .score{font-size:11px;font-weight:800;color:#f5d995}
+#pinPanel{position:absolute;left:50%;bottom:22px;transform:translate(-50%,18px);width:min(590px,calc(100% - 44px));padding:13px 18px 14px;border-radius:15px;border:1px solid rgba(91,228,255,.48);background:linear-gradient(115deg,rgba(8,18,32,.96),rgba(20,27,49,.94));box-shadow:0 12px 38px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);opacity:0;transition:opacity .35s ease,transform .35s ease;display:flex;align-items:flex-start;gap:13px}
+#pinPanel.show{opacity:1;transform:translate(-50%,0)}
+.pinIcon{flex:0 0 32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#246a8e,#433b86);font-size:17px}
+.pinCopy{min-width:0;flex:1}.pinLabel{font-size:9px;font-weight:900;letter-spacing:2px;color:#75e8ff;margin:0 0 5px;text-transform:uppercase}
+#pinText{font-size:16px;line-height:1.35;font-weight:750;overflow-wrap:anywhere;color:#f4f7ff}
+#pinAuthor{font-size:10px;color:#9fb0c9;margin-top:5px}
 #event{position:absolute;left:50%;top:50%;width:430px;min-height:125px;transform:translate(-50%,-42%) scale(.94);padding:21px 25px;text-align:center;border-radius:20px;border:1px solid rgba(255,213,128,.42);background:linear-gradient(135deg,rgba(12,16,27,.96),rgba(32,28,45,.94));box-shadow:0 18px 55px rgba(0,0,0,.48);opacity:0;transition:opacity .3s ease,transform .3s ease}
 #event.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #event .kicker{font-size:10px;margin-bottom:8px}
@@ -30,6 +36,10 @@
  <div class="kicker">KAXMOK COMMUNITY</div>
  <div class="heading">TOP VIEWERS</div>
  <div id="rows"></div>
+</section>
+<section id="pinPanel" aria-live="polite">
+ <div class="pinIcon">📌</div>
+ <div class="pinCopy"><div class="pinLabel">COMMUNITY PINNED MESSAGE</div><div id="pinText"></div><div id="pinAuthor"></div></div>
 </section>
 <section id="event" aria-live="polite">
  <span class="spark" id="spark1">✦</span><span class="spark" id="spark2">✧</span>
@@ -96,6 +106,19 @@
   }
   viewers.forEach(v=>lastLevels.set(String(v.author_id||v.name||""),levelFor(messages(v))));
  }
+ const pinPanel=document.getElementById("pinPanel"),pinText=document.getElementById("pinText"),pinAuthor=document.getElementById("pinAuthor");
+ let currentPinKey="";
+ window.updatePinnedMessage=pin=>{
+  if(!pin||typeof pin.text!=="string"||!pin.text.trim()){
+   pinPanel.classList.remove("show");currentPinKey="";return;
+  }
+  const key=String(pin.at||"")+":"+pin.text+":"+String(pin.author||"");
+  if(key===currentPinKey)return;
+  currentPinKey=key;
+  pinText.textContent=pin.text.slice(0,140);
+  pinAuthor.textContent="PINNED BY "+safeName(pin.author);
+  pinPanel.classList.add("show");
+ };
  window.showCommunityLeaderboard=showPanel;
  window.updateAnalyticsOverlay=update;
  window.showCommunitySpotlight=()=>{
