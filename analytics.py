@@ -20,6 +20,7 @@ ANALYTICS_URL = os.environ.get(
 INGEST_TOKEN = os.environ.get("ANALYTICS_INGEST_TOKEN", "")
 HTTP_TIMEOUT = float(os.environ.get("ANALYTICS_HTTP_TIMEOUT", "12"))
 session = requests.Session()
+session.headers.update({"User-Agent": "KAXMOK-AnalyticsBridge/1.0", "Accept": "application/json"})
 
 
 def normalize_message(raw: dict[str, Any]) -> dict[str, Any] | None:
