@@ -3,97 +3,688 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=854,height=480,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:854px;height:480px;overflow:hidden;background:transparent;font-family:Inter,Arial,sans-serif;color:#fff}
-#panel{position:absolute;top:24px;right:22px;width:268px;padding:15px 16px 13px;border:1px solid rgba(255,213,128,.32);border-radius:15px;background:linear-gradient(145deg,rgba(13,17,28,.94),rgba(23,25,39,.88));box-shadow:0 12px 35px rgba(0,0,0,.34);opacity:0;transform:translateX(18px);transition:opacity .35s ease,transform .35s ease}
-#panel.show{opacity:1;transform:translateX(0)}
-.kicker{font-size:9px;font-weight:800;letter-spacing:2.2px;color:#f3c875;text-transform:uppercase;margin-bottom:7px}
-.heading{font-size:19px;font-weight:900;letter-spacing:.2px;margin-bottom:12px}
-.player{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid rgba(255,255,255,.09)}
-.rank{width:22px;font-size:13px;font-weight:900;color:#f3c875}
-.name{flex:1;min-width:0;font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta{font-size:10px;color:#b9c2d3;margin-top:2px}
-.score{font-size:11px;font-weight:800;color:#f5d995}
+#overlay-root {
+  position: relative;
+  width: 854px;
+  height: 480px;
+  overflow: hidden;
+  background: transparent;
+  font-family: Inter, Arial, sans-serif;
+  color: #fff;
+}
+
+/* --- TOP VIEWERS LEADERBOARD PANEL --- */
+#panel {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 292px;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(246, 200, 106, 0.22), transparent 52%),
+    linear-gradient(155deg, rgba(11, 15, 27, 0.95) 0%, rgba(20, 24, 42, 0.90) 60%, rgba(13, 17, 30, 0.95) 100%);
+  border: 1px solid rgba(255, 216, 130, 0.36);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.52),
+    0 0 28px rgba(243, 198, 108, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  transform: translateX(26px) scale(0.97);
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+#panel::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%;
+  width: 70%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 232, 175, 0.10), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+#panel.show {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+#panel.show::before {
+  animation: panelShimmer 3.6s ease-in-out infinite;
+}
+
+@keyframes panelShimmer {
+  0%, 35% { left: -120%; }
+  75%, 100% { left: 160%; }
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2.1px;
+  color: #f6ce7c;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.heading {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  background: linear-gradient(180deg, #ffffff 15%, #e6d3a7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f6ce7c;
+  background: linear-gradient(145deg, rgba(246, 206, 124, 0.22), rgba(246, 206, 124, 0.06));
+  border: 1px solid rgba(246, 206, 124, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  margin-top: 7px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  transform: translateX(14px);
+  animation: rowSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.player.rank-1 {
+  background: linear-gradient(90deg, rgba(246, 200, 106, 0.14), rgba(255, 255, 255, 0.03));
+  border-color: rgba(246, 200, 106, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 175, 0.14);
+}
+
+@keyframes rowSlideIn {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.rank-pill {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.rank-pill.r1 {
+  background: linear-gradient(145deg, #fde08d, #d99b26);
+  color: #1b1304;
+  box-shadow: 0 0 14px rgba(246, 200, 106, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+.rank-pill.r2 {
+  background: linear-gradient(145deg, #e2e8f0, #94a3b8);
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(148, 163, 184, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+.rank-pill.r3 {
+  background: linear-gradient(145deg, #f3b583, #b45309);
+  color: #1c0d02;
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+/* --- Leaderboard User Avatar (YouTube PFP) --- */
+.avatar-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+}
+.avatar-wrap.r1 {
+  background: linear-gradient(135deg, #fde68a, #d97706);
+  box-shadow: 0 0 14px rgba(246, 200, 106, 0.55);
+}
+.avatar-wrap.r2 {
+  background: linear-gradient(135deg, #f1f5f9, #64748b);
+  box-shadow: 0 0 10px rgba(148, 163, 184, 0.35);
+}
+.avatar-wrap.r3 {
+  background: linear-gradient(135deg, #fdba74, #9a3412);
+  box-shadow: 0 0 10px rgba(217, 119, 6, 0.35);
+}
+.avatar-img, .avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  object-fit: cover;
+  background: #131829;
+}
+.avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #334155, #1e293b);
+  text-transform: uppercase;
+}
+.yt-dot {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff0033;
+  border: 1.5px solid #0d111e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 6px rgba(255, 0, 51, 0.7);
+}
+.yt-dot::after {
+  content: "";
+  border-style: solid;
+  border-width: 2.2px 0 2.2px 3.8px;
+  border-color: transparent transparent transparent #fff;
+  margin-left: 1px;
+}
+
+.player-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.score {
+  font-size: 10px;
+  font-weight: 800;
+  color: #f6d388;
+  white-space: nowrap;
+}
+
+.xp-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+}
+
+.meta {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.xp-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.xp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde68a);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#panelTimerBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #f59e0b, #fde68a);
+  transform-origin: left center;
+}
+
+/* --- CENTRAL EVENT CARD (SPOTLIGHT / MYSTERY DROP / LEVEL UP) --- */
+#event {
+  --accent: #f6ce7c;
+  --accent-soft: rgba(246, 206, 124, 0.35);
+  --accent-border: rgba(246, 206, 124, 0.45);
+  --card-glow: rgba(246, 206, 124, 0.18);
+
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 450px;
+  padding: 22px 26px 24px;
+  text-align: center;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, var(--card-glow), transparent 62%),
+    linear-gradient(155deg, rgba(11, 15, 28, 0.96) 0%, rgba(23, 25, 45, 0.94) 100%);
+  border: 1px solid var(--accent-border);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.58),
+    0 0 38px var(--card-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transform: translate(-50%, -44%) scale(0.92);
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#event.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+#event.theme-spotlight {
+  --accent: #f6ce7c;
+  --accent-soft: rgba(246, 206, 124, 0.35);
+  --accent-border: rgba(246, 206, 124, 0.48);
+  --card-glow: rgba(246, 206, 124, 0.20);
+}
+
+#event.theme-drop {
+  --accent: #f472b6;
+  --accent-soft: rgba(244, 114, 182, 0.38);
+  --accent-border: rgba(244, 114, 182, 0.52);
+  --card-glow: rgba(232, 121, 249, 0.24);
+}
+
+#event.theme-level {
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.38);
+  --accent-border: rgba(56, 189, 248, 0.52);
+  --card-glow: rgba(52, 211, 153, 0.22);
+}
+
+.spark {
+  position: absolute;
+  font-size: 16px;
+  color: var(--accent);
+  opacity: 0.8;
+  animation: sparkFloat 2.2s ease-in-out infinite alternate;
+}
+#spark1 { top: 18px; left: 24px; animation-delay: 0s; }
+#spark2 { top: 22px; right: 26px; animation-delay: 0.5s; }
+#spark3 { bottom: 20px; left: 30px; animation-delay: 0.9s; }
+#spark4 { bottom: 18px; right: 28px; animation-delay: 1.3s; }
+
+@keyframes sparkFloat {
+  from { transform: translateY(3px) scale(0.9) rotate(-8deg); opacity: 0.55; }
+  to { transform: translateY(-5px) scale(1.12) rotate(10deg); opacity: 1; }
+}
+
+.event-kicker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--accent-border);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2.2px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* --- Central Event YouTube PFP Hero Ring --- */
+.event-avatar-stage {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.event-avatar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--accent), transparent 40%, var(--accent) 75%, #ffffff 90%, var(--accent));
+  animation: spinRing 4s linear infinite;
+  box-shadow: 0 0 24px var(--accent-soft);
+}
+@keyframes spinRing {
+  to { transform: rotate(360deg); }
+}
+.event-avatar-inner {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #0e1322;
+  background: #131829;
+  z-index: 1;
+}
+.event-avatar-inner img,
+.event-avatar-inner .avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 24px;
+}
+.event-yt-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  z-index: 2;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ff0033;
+  border: 1.5px solid #0e1322;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+#eventTitle {
+  font-size: 27px;
+  line-height: 1.12;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+#eventSub {
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-top: 7px;
+}
+
+#eventProgressWrap {
+  width: 78%;
+  height: 6px;
+  margin: 12px auto 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  display: none;
+}
+
+#eventProgressFill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde68a);
+  box-shadow: 0 0 12px rgba(246, 206, 124, 0.65);
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reward-badge {
+  display: inline-block;
+  margin-top: 13px;
+  padding: 7px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--accent-border);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--accent);
+}
+
+#eventTimerBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3.5px;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
 #pinPanel{position:absolute;left:50%;bottom:22px;transform:translate(-50%,18px);width:min(590px,calc(100% - 44px));padding:13px 18px 14px;border-radius:15px;border:1px solid rgba(91,228,255,.48);background:linear-gradient(115deg,rgba(8,18,32,.96),rgba(20,27,49,.94));box-shadow:0 12px 38px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);opacity:0;transition:opacity .35s ease,transform .35s ease;display:flex;align-items:flex-start;gap:13px}
 #pinPanel.show{opacity:1;transform:translate(-50%,0)}
 .pinIcon{flex:0 0 32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#246a8e,#433b86);font-size:17px}
 .pinCopy{min-width:0;flex:1}.pinLabel{font-size:9px;font-weight:900;letter-spacing:2px;color:#75e8ff;margin:0 0 5px;text-transform:uppercase}
 #pinText{font-size:16px;line-height:1.35;font-weight:750;overflow-wrap:anywhere;color:#f4f7ff}
 #pinAuthor{font-size:10px;color:#9fb0c9;margin-top:5px}
-#event{position:absolute;left:50%;top:50%;width:430px;min-height:125px;transform:translate(-50%,-42%) scale(.94);padding:21px 25px;text-align:center;border-radius:20px;border:1px solid rgba(255,213,128,.42);background:linear-gradient(135deg,rgba(12,16,27,.96),rgba(32,28,45,.94));box-shadow:0 18px 55px rgba(0,0,0,.48);opacity:0;transition:opacity .3s ease,transform .3s ease}
-#event.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#event .kicker{font-size:10px;margin-bottom:8px}
-#eventTitle{font-size:27px;line-height:1.12;font-weight:950;letter-spacing:.2px}
-#eventSub{font-size:13px;color:#d0d6e2;margin-top:9px}
-#eventReward{font-size:16px;font-weight:900;color:#f6d17e;margin-top:12px}
-.spark{position:absolute;font-size:19px;animation:float 1.6s ease-in-out infinite alternate}
-@keyframes float{from{transform:translateY(4px) rotate(-8deg)}to{transform:translateY(-7px) rotate(9deg)}}
-#spark1{left:22px;top:18px}#spark2{right:24px;bottom:16px;animation-delay:.4s}
+
 </style>
 </head>
 <body>
-<section id="panel" aria-live="polite">
- <div class="kicker">KAXMOK COMMUNITY</div>
- <div class="heading">TOP VIEWERS</div>
- <div id="rows"></div>
-</section>
+<section id="panel" aria-live="polite" class="">
+        <div class="panel-header">
+          <div>
+            <div class="kicker">KAXMOK COMMUNITY</div>
+            <div class="heading">TOP VIEWERS</div>
+          </div>
+          <div class="header-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"></path>
+            </svg>
+          </div>
+        </div>
+        <div id="rows"></div>
+        <div id="panelTimerBar" style="transition: transform 11000ms linear; transform: scaleX(0);"></div>
+      </section>
 <section id="pinPanel" aria-live="polite">
  <div class="pinIcon">📌</div>
  <div class="pinCopy"><div class="pinLabel">COMMUNITY PINNED MESSAGE</div><div id="pinText"></div><div id="pinAuthor"></div></div>
 </section>
-<section id="event" aria-live="polite">
- <span class="spark" id="spark1">✦</span><span class="spark" id="spark2">✧</span>
- <div class="kicker" id="eventKicker">PLAYER SPOTLIGHT</div>
- <div id="eventTitle">Welcome</div>
- <div id="eventSub"></div>
- <div id="eventReward"></div>
-</section>
+
+      <section id="event" class="theme-drop" aria-live="polite">
+        <span class="spark" id="spark1">✦</span>
+        <span class="spark" id="spark2">✧</span>
+        <span class="spark" id="spark3">✦</span>
+        <span class="spark" id="spark4">✧</span>
+        <div class="event-kicker-pill" id="eventKicker">✦ MYSTERY DROP ✦</div>
+        <div class="event-avatar-stage">
+          <div class="event-avatar-ring"></div>
+          <div class="event-avatar-inner" id="eventAvatarWrap"></div>
+          <span class="event-yt-badge">YT</span>
+        </div>
+        <div id="eventTitle">Viewer</div>
+        <div id="eventSub">A surprise loot drop landed for this YouTube viewer</div>
+        <div id="eventProgressWrap" style="display: none;"><div id="eventProgressFill" style="width: 19%;"></div></div>
+        <div class="reward-badge" id="eventReward">🎭  FUNNY EFFECT — Chaos mode activated!</div>
+        <div id="eventTimerBar" style="transition: transform 9000ms linear; transform: scaleX(0);"></div>
+      </section>
 <script>
 (() => {
  const panel=document.getElementById("panel"),rows=document.getElementById("rows"),event=document.getElementById("event");
  const title=document.getElementById("eventTitle"),sub=document.getElementById("eventSub"),reward=document.getElementById("eventReward"),kicker=document.getElementById("eventKicker");
+ const eventAvatarWrap=document.getElementById("eventAvatarWrap");
+ const panelTimerBar=document.getElementById("panelTimerBar"),eventTimerBar=document.getElementById("eventTimerBar");
+ const progWrap=document.getElementById("eventProgressWrap"),progFill=document.getElementById("eventProgressFill");
  let viewers=[],panelTimer=null,eventTimer=null,lastLevels=new Map(),lastSpotlight="",ready=false;
  const safeName=v=>String(v||"Viewer").replace(/[<>]/g,"").slice(0,32);
  const messages=v=>Number(v?.messages??v?.message_count??0)||0;
  const levelFor=m=>Math.max(1,Math.floor(Math.sqrt(Math.max(0,m)/10))+1);
+ const progressPct=m=>{
+  const lvl=levelFor(m),base=10*Math.pow(lvl-1,2),next=10*Math.pow(lvl,2);
+  return Math.max(4,Math.min(100,((m-base)/Math.max(1,next-base))*100));
+ };
+ function safeAvatarUrl(v){
+  const raw=v?.avatar_url??v?.avatar??v?.pfp??v?.photo??v?.image??v?.thumbnail??v?.profileImageUrl??v?.author_avatar??v?.snippet?.topLevelComment?.snippet?.authorProfileImageUrl??"";
+  const url=String(raw||"").trim();
+  if(/^https?:\/\//i.test(url)||/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);/i.test(url))return url;
+  return "";
+ }
+ function buildAvatarNode(v,displayName){
+  const url=safeAvatarUrl(v);
+  const initial=(displayName.replace(/^@/,"").trim()[0]||"Y").toUpperCase();
+  const fallback=()=>{
+   const fb=document.createElement("div");
+   fb.className="avatar-fallback";
+   fb.textContent=initial;
+   return fb;
+  };
+  if(!url)return fallback();
+  const img=document.createElement("img");
+  img.className="avatar-img";
+  img.alt=displayName;
+  img.referrerPolicy="no-referrer";
+  img.src=url;
+  img.onerror=()=>img.replaceWith(fallback());
+  return img;
+ }
+ function animateTimerBar(el,durationMs){
+  if(!el)return;
+  el.style.transition="none";
+  el.style.transform="scaleX(1)";
+  void el.offsetWidth;
+  el.style.transition=`transform ${durationMs}ms linear`;
+  el.style.transform="scaleX(0)";
+ }
  function showPanel(){
   const top=[...viewers].sort((a,b)=>messages(b)-messages(a)).slice(0,3);
   rows.innerHTML="";
   top.forEach((v,i)=>{
-   const row=document.createElement("div");row.className="player";
-   const rank=document.createElement("div");rank.className="rank";rank.textContent=["01","02","03"][i];
-   const block=document.createElement("div");block.style.cssText="flex:1;min-width:0";
-   const name=document.createElement("div");name.className="name";name.textContent=safeName(v.name||v.author||v.author_id);
-   const meta=document.createElement("div");meta.className="meta";meta.textContent="LEVEL "+levelFor(messages(v));
-   const score=document.createElement("div");score.className="score";score.textContent=messages(v).toLocaleString()+" msgs";
-   block.append(name,meta);row.append(rank,block,score);rows.append(row);
+   const displayName=safeName(v.name||v.author||v.author_id);
+   const count=messages(v),lvl=levelFor(count),pct=progressPct(count);
+   const row=document.createElement("div");
+   row.className="player"+(i===0?" rank-1":"");
+   row.style.animationDelay=(i*90)+"ms";
+
+   const rank=document.createElement("div");
+   rank.className="rank-pill r"+(i+1);
+   rank.innerHTML=i===0?'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17L5 8L9.5 12L12 5L14.5 12L19 8L21 17H3Z"/></svg>':["01","02","03"][i];
+
+   const avWrap=document.createElement("div");
+   avWrap.className="avatar-wrap r"+(i+1);
+   const ytDot=document.createElement("span");
+   ytDot.className="yt-dot";
+   avWrap.append(buildAvatarNode(v,displayName),ytDot);
+
+   const info=document.createElement("div");
+   info.className="player-info";
+
+   const nameRow=document.createElement("div");
+   nameRow.className="name-row";
+   const name=document.createElement("div");
+   name.className="name";
+   name.textContent=displayName;
+   const score=document.createElement("div");
+   score.className="score";
+   score.textContent=count.toLocaleString()+" msgs";
+   nameRow.append(name,score);
+
+   const metaRow=document.createElement("div");
+   metaRow.className="xp-meta-row";
+   const meta=document.createElement("div");
+   meta.className="meta";
+   meta.textContent="LVL "+lvl;
+   const track=document.createElement("div");
+   track.className="xp-track";
+   const fill=document.createElement("div");
+   fill.className="xp-fill";
+   fill.style.width=Math.round(pct)+"%";
+   track.append(fill);
+   metaRow.append(meta,track);
+
+   info.append(nameRow,metaRow);
+   row.append(rank,avWrap,info);
+   rows.append(row);
   });
   panel.classList.add("show");
-  clearTimeout(panelTimer);panelTimer=setTimeout(()=>panel.classList.remove("show"),11000);
+  animateTimerBar(panelTimerBar,11000);
+  clearTimeout(panelTimer);
+  panelTimer=setTimeout(()=>panel.classList.remove("show"),11000);
  }
  function showEvent(type,v,extra={}){
   const name=safeName(v?.name||v?.author||v?.author_id);
   const count=messages(v),level=levelFor(count);
+  event.classList.remove("theme-spotlight","theme-drop","theme-level");
+  progWrap.style.display="none";
+  if(eventAvatarWrap){
+   eventAvatarWrap.innerHTML="";
+   eventAvatarWrap.append(buildAvatarNode(v,name));
+  }
+
   if(type==="drop"){
+   event.classList.add("theme-drop");
    const prizes=[["🪙","COIN BURST","A shower of bonus coins!"],["💎","GEM FIND","A rare gem appeared!"],["👑","RARE TITLE","Community legend unlocked!"],["🎭","FUNNY EFFECT","Chaos mode activated!"]];
    const prize=prizes[Math.floor(Math.random()*prizes.length)];
-   kicker.textContent="MYSTERY DROP";
+   kicker.textContent="✦ MYSTERY DROP ✦";
    title.textContent=name+"!";
-   sub.textContent="A surprise has landed for this viewer";
+   sub.textContent="A surprise loot drop landed for this YouTube viewer";
    reward.textContent=prize[0]+"  "+prize[1]+" — "+prize[2];
   }else if(type==="level"){
-   kicker.textContent="LEVEL UP!";
+   event.classList.add("theme-level");
+   kicker.textContent="⚡ LEVEL UP!";
    title.textContent=name+" reached LEVEL "+level;
-   sub.textContent="Your community activity is growing";
-   reward.textContent="✦ KAXMOK PLAYER ✦";
+   sub.textContent="Community rank upgraded through active YouTube chat";
+   reward.textContent="✦ KAXMOK PLAYER • LVL "+level+" ✦";
   }else{
-   kicker.textContent="PLAYER SPOTLIGHT";
+   event.classList.add("theme-spotlight");
+   const pct=Math.round(progressPct(count));
+   kicker.textContent="★ PLAYER SPOTLIGHT";
    title.textContent=name;
    sub.textContent="LEVEL "+level+"  •  "+count.toLocaleString()+" chat messages";
-   const base=10*Math.pow(level-1,2),next=10*Math.pow(level,2),pct=Math.max(0,Math.min(100,((count-base)/Math.max(1,next-base))*100));
-   reward.textContent="LEVEL PROGRESS  "+Math.round(pct)+"%";
+   progWrap.style.display="block";
+   progFill.style.width="0%";
+   requestAnimationFrame(()=>{progFill.style.width=pct+"%";});
+   reward.textContent="LEVEL PROGRESS  "+pct+"%";
   }
-  event.classList.add("show");clearTimeout(eventTimer);eventTimer=setTimeout(()=>event.classList.remove("show"),9000);
+  event.classList.remove("show");
+  void event.offsetWidth;
+  event.classList.add("show");
+  animateTimerBar(eventTimerBar,9000);
+  clearTimeout(eventTimer);
+  eventTimer=setTimeout(()=>event.classList.remove("show"),9000);
  }
  function update(data){
   const incoming=Array.isArray(data?.viewers)?data.viewers:[];
@@ -106,19 +697,17 @@
   }
   viewers.forEach(v=>lastLevels.set(String(v.author_id||v.name||""),levelFor(messages(v))));
  }
+
  const pinPanel=document.getElementById("pinPanel"),pinText=document.getElementById("pinText"),pinAuthor=document.getElementById("pinAuthor");
  let currentPinKey="";
  window.updatePinnedMessage=pin=>{
-  if(!pin||typeof pin.text!=="string"||!pin.text.trim()){
-   pinPanel.classList.remove("show");currentPinKey="";return;
-  }
+  if(!pin||typeof pin.text!=="string"||!pin.text.trim()){pinPanel.classList.remove("show");currentPinKey="";return;}
   const key=String(pin.at||"")+":"+pin.text+":"+String(pin.author||"");
   if(key===currentPinKey)return;
-  currentPinKey=key;
-  pinText.textContent=pin.text.slice(0,140);
-  pinAuthor.textContent="PINNED BY "+safeName(pin.author);
-  pinPanel.classList.add("show");
+  currentPinKey=key;pinText.textContent=pin.text.slice(0,140);
+  pinAuthor.textContent="PINNED BY "+safeName(pin.author);pinPanel.classList.add("show");
  };
+
  window.showCommunityLeaderboard=showPanel;
  window.updateAnalyticsOverlay=update;
  window.showCommunitySpotlight=()=>{
