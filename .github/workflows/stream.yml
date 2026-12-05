@@ -2,13 +2,15 @@ name: KAXMOK 24/7 Live Stream
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *" # Every 6 hours (UTC)
 
 permissions:
   contents: read
 
 concurrency:
   group: kaxmok-24-7-livestream
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   stream:
