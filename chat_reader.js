@@ -16,6 +16,7 @@ const GAME_COMMAND_FILE = "game_command.txt";
 const SONG_COMMAND_FILE = "song_command.txt";
 let commandWriteQueue = Promise.resolve();
 const PIN_FILE = "pinned_message.json";
+const VINYL_ME_FILE = "vinyl_me.jsonl";
 let activePinnedMessage = null;
 
 function queueStreamCommand(filename, value, label, author) {
@@ -126,6 +127,13 @@ function handleIncomingMessage({ authorId, authorName, avatar, isModerator, text
   const safeName = String(authorName || authorId).slice(0, 40);
   const currentUser = { id: String(authorId), name: safeName, avatar: avatar || "" };
   const trimmedMessage = String(message).trim();
+  if (/^!me(?:\s|$)/i.test(trimmedMessage)) {
+    const vinylEvent = { author_id: String(authorId), name: safeName, avatar_url: avatar || "", message: trimmedMessage, at: Date.now() };
+    commandWriteQueue = commandWriteQueue
+      .then(() => appendFile(VINYL_ME_FILE, JSON.stringify(vinylEvent) + "\n", "utf8"))
+      .then(() => console.log("VINYL_ME_QUEUED " + safeName))
+      .catch(error => console.error("Could not queue !me vinyl spotlight:", error.message));
+  }
   const isPrivileged = Boolean(isModerator) || String(authorId) === ownerChannelId;
   const pinMatch = trimmedMessage.match(/^!pin\s+([\s\S]{1,180})$/i);
   if (pinMatch) {
