@@ -61,6 +61,21 @@ async function consumeGameCommand(){
   console.error("GAME_MODE "+command.toUpperCase()+" "+JSON.stringify(result));
  }
 }
+
+async function consumeVinylMe(){
+ const file="vinyl_me.jsonl";if(!existsSync(file))return;
+ const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
+ let lines=[];try{lines=(await readFile(tmp,"utf8")).split(/\r?\n/).filter(Boolean)}catch{}
+ for(const line of lines){
+  try{
+   const user=JSON.parse(line);
+   const result=await communityPage.evaluate(payload=>window.handleChatMessage(payload),user);
+   if(result?.ok)console.error("VINYL_ME_DISPLAY "+String(user.name||"Viewer")+(result.queued?" queued":""));
+   else if(result?.reason==="cooldown")console.error("VINYL_ME_COOLDOWN "+String(user.name||"Viewer"));
+  }catch(error){console.error("Vinyl !me overlay error",error.message)}
+ }
+ await import("node:fs/promises").then(m=>m.unlink(tmp).catch(()=>{}));
+}
 async function consumeViewerActions(){
  const file="viewer_actions.jsonl";if(!existsSync(file))return;
  const tmp=file+".processing";await rename(file,tmp).catch(()=>{});
@@ -119,6 +134,7 @@ async function main(){
   await consumeSnakeActions();
   await consumeDetectiveActions();
   await consumeViewerActions();
+  await consumeVinylMe();
   await consume();
   // Capture on a fixed 200ms cadence (5 overlay FPS). Repeat each image
   // six times to feed the 30 FPS compositor without bursty frame batches.
