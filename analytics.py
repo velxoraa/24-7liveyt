@@ -68,7 +68,15 @@ def ingest(raw: dict[str, Any]) -> None:
             payload = candidate
             break
         except Exception as exc:
-            last_error = exc
+            # Preserve the Worker's response body so server-side 4xx/5xx
+            # failures can be diagnosed from the GitHub Actions log.
+            if isinstance(exc, requests.HTTPError) and exc.response is not None:
+                body = (exc.response.text or "").strip().replace("\\n", " ")[:600]
+                last_error = RuntimeError(
+                    f"HTTP {exc.response.status_code}: {body or exc}"
+                )
+            else:
+                last_error = exc
             if attempt < 3:
                 time.sleep(0.5 * (2 ** (attempt - 1)))
 
