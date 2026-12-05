@@ -502,9 +502,347 @@
 #pinText{font-size:16px;line-height:1.35;font-weight:750;overflow-wrap:anywhere;color:#f4f7ff}
 #pinAuthor{font-size:10px;color:#9fb0c9;margin-top:5px}
 
+
+/* --- !ME ON DECK vinyl widget --- */
+
+*{box-sizing:border-box}html,body{margin:0;width:854px;height:480px;overflow:hidden;background:transparent;font-family:Inter,Arial,sans-serif;color:#fff}
+#overlay-root {
+  position: relative;
+  width: 854px;
+  height: 480px;
+  overflow: hidden;
+  background: transparent;
+  font-family: Inter, Arial, sans-serif;
+  color: #fff;
+}
+
+/* Vinyl Disk Widget Container (Bottom-Left Broadcast Placement) */
+#diskWidget {
+  position: absolute;
+  left: 28px;
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  padding: 12px 22px 12px 14px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 18% 50%, rgba(244, 114, 182, 0.22), transparent 58%),
+    linear-gradient(135deg, rgba(12, 16, 29, 0.95) 0%, rgba(22, 27, 46, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.58),
+    0 0 32px rgba(236, 72, 153, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transform: translateY(28px) scale(0.92);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+#diskWidget.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Animated Conic Audio Ring + Vinyl Record */
+.vinyl-stage {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Outer glowing spectrum ring */
+.spectrum-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #f43f5e,
+    #f59e0b,
+    #10b981,
+    #38bdf8,
+    #a855f7,
+    #f43f5e
+  );
+  animation: spinDisk 3.2s linear infinite;
+  filter: blur(0.4px);
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.45);
+}
+
+/* Vinyl Disc Body with Realistic Grooves */
+.vinyl-disc {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 26px, rgba(255,255,255,0.06) 27px, transparent 28px),
+    radial-gradient(circle, transparent 31px, rgba(255,255,255,0.05) 32px, transparent 33px),
+    radial-gradient(circle, transparent 36px, rgba(255,255,255,0.07) 37px, transparent 38px),
+    conic-gradient(
+      from 35deg,
+      #090b10 0deg,
+      #1f2536 45deg,
+      #090b10 95deg,
+      #252c40 165deg,
+      #090b10 225deg,
+      #1c2233 300deg,
+      #090b10 360deg
+    );
+  border: 2px solid #07090e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: spinDisk 5.5s linear infinite;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes spinDisk {
+  to { transform: rotate(360deg); }
+}
+
+/* Center Label with User PFP */
+.vinyl-pfp-label {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #fde047, #f43f5e, #38bdf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.75);
+}
+
+.vinyl-pfp-img,
+.vinyl-pfp-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #131829;
+}
+
+.vinyl-pfp-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+}
+
+/* Vinyl Spindle Center Pin */
+.vinyl-spindle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0b0e17;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+  z-index: 3;
+}
+
+/* Tonearm Needle Overlay */
+.tonearm {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 4;
+  transform-origin: 26px 8px;
+  animation: needleSway 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes needleSway {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+
+/* Floating Musical Notes */
+.note-float {
+  position: absolute;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 0 8px rgba(253, 224, 71, 0.65);
+  pointer-events: none;
+  opacity: 0;
+}
+#diskWidget.show .note-1 {
+  left: 8px;
+  top: -6px;
+  animation: floatNote 2.4s ease-out infinite;
+}
+#diskWidget.show .note-2 {
+  left: 74px;
+  top: -10px;
+  color: #38bdf8;
+  animation: floatNote 2.4s ease-out 1.1s infinite;
+}
+
+@keyframes floatNote {
+  0% { transform: translateY(6px) scale(0.7) rotate(-10deg); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-22px) scale(1.15) rotate(14deg); opacity: 0; }
+}
+
+/* Right Side Info Block */
+.disk-info {
+  margin-left: 16px;
+  min-width: 195px;
+  max-width: 270px;
+}
+
+.disk-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.cmd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(244, 63, 94, 0.2);
+  border: 1px solid rgba(244, 63, 94, 0.48);
+  color: #fda4af;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+/* Mini Equalizer Bars */
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+.eq-bars span {
+  width: 2.5px;
+  background: #38bdf8;
+  border-radius: 2px;
+  animation: eqBounce 0.75s ease-in-out infinite alternate;
+}
+.eq-bars span:nth-child(1) { height: 5px; animation-delay: 0s; }
+.eq-bars span:nth-child(2) { height: 11px; animation-delay: 0.2s; }
+.eq-bars span:nth-child(3) { height: 7px; animation-delay: 0.4s; }
+.eq-bars span:nth-child(4) { height: 10px; animation-delay: 0.15s; }
+
+@keyframes eqBounce {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
+
+.disk-username {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.disk-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 30-Second Countdown Progress Bar */
+.disk-progress-wrap {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.disk-progress-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.disk-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f43f5e, #f59e0b, #38bdf8);
+  transform-origin: left center;
+}
+
+.disk-timer-text {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+  min-width: 24px;
+  text-align: right;
+}
+
 </style>
 </head>
 <body>
+<section id="diskWidget" aria-live="polite">
+        <span class="note-float note-1">♪</span>
+        <span class="note-float note-2">♫</span>
+
+        <div class="vinyl-stage">
+          <div class="spectrum-ring"></div>
+          <div class="vinyl-disc">
+            <div class="vinyl-pfp-label" id="diskPfpWrap"></div>
+            <div class="vinyl-spindle"></div>
+          </div>
+          <!-- Stylized Tonearm Needle -->
+          <svg class="tonearm" viewBox="0 0 36 36" fill="none">
+            <circle cx="26" cy="8" r="4.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"></circle>
+            <path d="M26 8 L14 23 L10 26" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"></path>
+            <rect x="7" y="24" width="6" height="3.5" rx="1" transform="rotate(-38 7 24)" fill="#f43f5e"></rect>
+          </svg>
+        </div>
+
+        <div class="disk-info">
+          <div class="disk-badge-row">
+            <span class="cmd-pill">!ME ON DECK</span>
+            <span class="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </span>
+          </div>
+          <div class="disk-username" id="diskUsername">Viewer</div>
+          <div class="disk-sub" id="diskSubtitle">Spinning live on KAXMOK Radio</div>
+          <div class="disk-progress-wrap">
+            <div class="disk-progress-track">
+              <div class="disk-progress-fill" id="diskProgressFill" style="transition: transform 30000ms linear; transform: scaleX(0);"></div>
+            </div>
+            <div class="disk-timer-text" id="diskTimerText">24s</div>
+          </div>
+        </div>
+      </section>
 <section id="panel" aria-live="polite" class="">
         <div class="panel-header">
           <div>
@@ -542,6 +880,140 @@
         <div class="reward-badge" id="eventReward">🎭  FUNNY EFFECT — Chaos mode activated!</div>
         <div id="eventTimerBar" style="transition: transform 9000ms linear; transform: scaleX(0);"></div>
       </section>
+<script>
+
+(() => {
+  const DISPLAY_DURATION_MS = 30 * 1000;      // 30 seconds on screen
+  const USER_COOLDOWN_MS = 5 * 60 * 1000;     // 5 minutes per-user cooldown
+
+  const widget = document.getElementById("diskWidget");
+  const pfpWrap = document.getElementById("diskPfpWrap");
+  const usernameEl = document.getElementById("diskUsername");
+  const subtitleEl = document.getElementById("diskSubtitle");
+  const progressFill = document.getElementById("diskProgressFill");
+  const timerText = document.getElementById("diskTimerText");
+
+  const cooldowns = new Map(); // userKey -> timestamp when cooldown expires
+  const queue = [];            // optional FIFO queue if multiple users trigger !me
+  let active = false;
+  let hideTimeout = null;
+  let countdownInterval = null;
+
+  const safeText = (v, max = 30) => String(v || "Viewer").replace(/[<>]/g, "").trim().slice(0, max);
+
+  function safeAvatarUrl(u) {
+    const raw = u?.avatar_url ?? u?.avatar ?? u?.pfp ?? u?.photo ?? u?.image ?? u?.profileImageUrl ?? u?.author_avatar ?? u?.snippet?.authorProfileImageUrl ?? "";
+    const url = String(raw || "").trim();
+    if (/^https?:\/\//i.test(url) || /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);/i.test(url)) return url;
+    return "";
+  }
+
+  function renderPfp(user, displayName) {
+    pfpWrap.innerHTML = "";
+    const url = safeAvatarUrl(user);
+    const initial = (displayName.replace(/^@/, "").trim()[0] || "Y").toUpperCase();
+    const fallback = () => {
+      const div = document.createElement("div");
+      div.className = "vinyl-pfp-fallback";
+      div.textContent = initial;
+      return div;
+    };
+    if (!url) {
+      pfpWrap.appendChild(fallback());
+      return;
+    }
+    const img = document.createElement("img");
+    img.className = "vinyl-pfp-img";
+    img.alt = displayName;
+    img.referrerPolicy = "no-referrer";
+    img.src = url;
+    img.onerror = () => img.replaceWith(fallback());
+    pfpWrap.appendChild(img);
+  }
+
+  function playVinylCard(user) {
+    active = true;
+    const displayName = safeText(user.name || user.author || user.username || user.author_id, 28);
+    const trackLabel = safeText(user.track || user.subtitle || "Spinning live on KAXMOK Radio", 42);
+
+    renderPfp(user, displayName);
+    usernameEl.textContent = displayName;
+    subtitleEl.textContent = trackLabel;
+
+    // Reset & animate 30s bar
+    progressFill.style.transition = "none";
+    progressFill.style.transform = "scaleX(1)";
+    void progressFill.offsetWidth;
+    progressFill.style.transition = `transform ${DISPLAY_DURATION_MS}ms linear`;
+    progressFill.style.transform = "scaleX(0)";
+
+    let remainingSec = Math.ceil(DISPLAY_DURATION_MS / 1000);
+    timerText.textContent = remainingSec + "s";
+    clearInterval(countdownInterval);
+    countdownInterval = setInterval(() => {
+      remainingSec = Math.max(0, remainingSec - 1);
+      timerText.textContent = remainingSec + "s";
+    }, 1000);
+
+    widget.classList.add("show");
+
+    clearTimeout(hideTimeout);
+    hideTimeout = setTimeout(() => {
+      widget.classList.remove("show");
+      clearInterval(countdownInterval);
+      setTimeout(() => {
+        active = false;
+        if (queue.length > 0) {
+          playVinylCard(queue.shift());
+        }
+      }, 450);
+    }, DISPLAY_DURATION_MS);
+  }
+
+  // Triggered when a chat message arrives; checks for "!me" and 5-minute user cooldown
+  function handleChatMessage(payload) {
+    if (!payload || typeof payload !== "object") return { ok: false, reason: "invalid" };
+    const text = String(payload.message ?? payload.text ?? payload.comment ?? "").trim();
+    if (!/^!me(?:\s|$)/i.test(text)) {
+      return { ok: false, reason: "not_command" };
+    }
+
+    const userKey = String(payload.author_id || payload.userId || payload.name || payload.author || "").toLowerCase().trim();
+    if (!userKey) return { ok: false, reason: "no_user" };
+
+    const now = Date.now();
+    const expiresAt = cooldowns.get(userKey) || 0;
+    if (now < expiresAt) {
+      return {
+        ok: false,
+        reason: "cooldown",
+        remainingMs: expiresAt - now
+      };
+    }
+
+    // Set 5-minute cooldown for this single user
+    cooldowns.set(userKey, now + USER_COOLDOWN_MS);
+
+    if (active) {
+      queue.push(payload);
+      return { ok: true, queued: true };
+    }
+
+    playVinylCard(payload);
+    return { ok: true, queued: false };
+  }
+
+  // Public Global Hooks for Stream Bots / YouTube Live Chat Bridges
+  window.handleChatMessage = handleChatMessage;
+  window.triggerVinylMe = (user) => handleChatMessage({ ...user, message: "!me" });
+  window.getVinylCooldownRemaining = (userKey) => {
+    const exp = cooldowns.get(String(userKey || "").toLowerCase().trim()) || 0;
+    return Math.max(0, exp - Date.now());
+  };
+  window.resetVinylCooldowns = () => cooldowns.clear();
+})();
+
+</script>
 <script>
 (() => {
  const panel=document.getElementById("panel"),rows=document.getElementById("rows"),event=document.getElementById("event");
